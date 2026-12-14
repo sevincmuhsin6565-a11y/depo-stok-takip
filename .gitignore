@@ -1,0 +1,14 @@
+# Yerel yapılandırma ve gizli bilgiler (GitHub'a gitmez)
+app/config.js
+.env
+.env.*
+*.local
+
+# Araç klasörleri
+node_modules/
+.vercel/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
