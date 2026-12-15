@@ -17,7 +17,7 @@ export default async function urunKarti(alan, { eslesme }) {
     oku(vt.from('v_depo_stok').select('depo_id, depo_kod, depo_ad, toplam, yolda_gelen, esik, kritik').eq('urun_id', urun.id).order('depo_kod')),
     oku(vt.from('v_stok').select('depo_id, raf_kod, miktar').eq('urun_id', urun.id).gt('miktar', 0).order('raf_kod')),
     oku(vt.from('v_hareket').select('hareket_no, zaman, tur, miktar, girilen_miktar, girilen_birim, temel_birim, kaynak_depo_kod, kaynak_raf_kod, hedef_depo_kod, hedef_raf_kod, transfer_hedef_depo_kod, kullanici, ters_kaydi_var')
-      .eq('urun_id', urun.id).order('zaman', { ascending: false }).limit(5)),
+      .eq('urun_id', urun.id).order('zaman', { ascending: false }).order('hareket_no', { ascending: false }).limit(5)),
   ]);
 
   const b = urun.temel_birim;

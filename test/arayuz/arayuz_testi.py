@@ -55,9 +55,11 @@ def kontrol(kod, aciklama, kosul, ayrinti=''):
     print(f"  {'GEÇTİ' if kosul else 'KALDI'}  {kod}  {aciklama}" + ('' if kosul else f'  [{ayrinti}]'))
 
 
-def goruntu(sayfa, ad):
+def goruntu(sayfa, ad, tam=True):
     if GORUNTU:
-        sayfa.screenshot(path=str(GORUNTU / f'{ad}.png'), full_page=True)
+        # Pencere açıkken yalnız görünen alan alınır (tam sayfa görüntüsü sabit öğeleri yanlış yere koyar)
+        tam = tam and not sayfa.locator('[role=dialog]').count()
+        sayfa.screenshot(path=str(GORUNTU / f'{ad}.png'), full_page=tam)
 
 
 def yeni_sayfa(tarayici, hatalar):
@@ -197,6 +199,140 @@ def adim2(tarayici):
     s.context.close()
 
 
+def bekle_kosul(s, ifade, sure=8.0):
+    """CSP sayfada kod değerlendirmeyi yasakladığı için wait_for_function yerine Python tarafında yoklama"""
+    import time
+    bitis = time.time() + sure
+    while time.time() < bitis:
+        if s.evaluate(ifade):
+            return True
+        time.sleep(0.1)
+    raise TimeoutError(f'Koşul gerçekleşmedi: {ifade}')
+
+
+def form_doldur(s, miktar=None, birim=None, neden=None, belge=None, raf=None):
+    if raf is not None:
+        bekle_kosul(s, f"[...document.querySelectorAll('#raf option')].some(o => o.textContent.startsWith('{raf}'))")
+        deger = s.eval_on_selector('#raf', f"el => [...el.options].find(o => o.textContent.startsWith('{raf}')).value")
+        s.select_option('#raf', deger)
+    if birim is not None:
+        s.select_option('#birim', birim)
+    if miktar is not None:
+        s.fill('#miktar', miktar)
+    if neden is not None:
+        s.select_option('#neden', neden)
+    if belge is not None:
+        s.fill('#belge', belge)
+
+
+def rpc_sayisi(s, ad):
+    return s.evaluate(f"SAHTE.cagrilar.filter(c => c.tur === 'rpc' && c.ad === '{ad}').length")
+
+
+def adim3(tarayici):
+    print('Adım 3 · Stok giriş ve çıkışı, onay penceresi')
+    hatalar = []
+    s = yeni_sayfa(tarayici, hatalar)
+    giris(s, 'hammadde@example.com')
+    s.wait_for_selector('text=Merhaba, Ayşe')
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/islem/cikis?urun=AM-001')
+    s.wait_for_selector('text=AM-001 · Karton koli 60×40×40')
+    s.wait_for_selector('#raf:not([disabled])')
+    raflar = s.eval_on_selector_all('#raf option', 'els => els.map(e => e.textContent)')
+    kontrol('A3-01', 'Çıkışta yalnız ürünün bulunduğu raflar miktarlarıyla listelenir', raflar == ['Raf seçin', 'A-03 · 40 adet', 'B-02 · 1.000 adet'], raflar)
+
+    form_doldur(s, raf='A-03', miktar='2,5')
+    kontrol('A3-02', 'Adetli üründe ondalık miktar: hata metni ve Kaydet kapalı (S-02)', s.is_visible('text=Bu ürün adetle sayılır; tam sayı girin.') and s.is_disabled('#kaydet'))
+    form_doldur(s, miktar='0')
+    kontrol('A3-03', 'Sıfır miktar reddedilir (S-02)', s.is_visible("text=Miktar 0'dan büyük olmalı."))
+    form_doldur(s, birim='paket', miktar='2')
+    kontrol('A3-04', 'Paket birimi seçilince dönüşüm görünür: "2 paket = 100 adet" (S-01)', s.is_visible('text=2 paket = 100 adet olarak kaydedilecek'))
+    form_doldur(s, birim='adet', miktar='60', neden='sevkiyat')
+    kontrol('A3-05', 'Sevkiyatta belge numarası zorunlu; yazılmadan Kaydet kapalı (İK-14)', s.is_disabled('#kaydet') and s.is_visible('text=belge numarası yazın'))
+    form_doldur(s, neden='uretime', belge='IE-1001')
+    kontrol('A3-06', 'Raftaki miktardan fazla çıkışta uyarı görünür, Kaydet açık (asıl kontrol veritabanında)', s.is_visible('text=A-03 rafında 40 adet var') and s.is_enabled('#kaydet'))
+    goruntu(s, '08-cikis-formu')
+
+    s.click('#kaydet')
+    s.wait_for_selector('[role=dialog] >> text=Kaydetmeden önce kontrol edin.')
+    ozet = s.inner_text('[role=dialog]')
+    kontrol('A3-07', 'Onay özeti ürün, raf, miktar, neden ve belgeyi gösterir (E-11)', all(x in ozet for x in ['AM-001', 'MRK / A-03', '60 adet', 'Üretime', 'IE-1001']), ozet[:160])
+    goruntu(s, '09-onay-ozeti')
+    s.click('#onayla')
+    s.wait_for_selector('text=Yetersiz stok')
+    kontrol('A3-08', 'Stoktan fazla çıkış veritabanında reddedilir, mevcut miktar yazılır (S-03)', s.is_visible('text=Yetersiz stok: A-03 rafında 40 adet var, 60 adet istendi.'))
+    s.wait_for_selector('text=Bu depoda ürünün bulunduğu raflar')
+    kontrol('A3-09', 'Reddedilen çıkışta diğer raflar listelenir (S-03)', s.is_visible('[role=dialog] >> text=Raf B-02'))
+    goruntu(s, '10-yetersiz-stok')
+
+    s.click('#duzelt')
+    form_doldur(s, miktar='10')
+    s.click('#kaydet')
+    s.wait_for_selector('#onayla')
+    s.dblclick('#onayla')
+    s.wait_for_selector('text=Kaydedildi · Hareket No')
+    kontrol('A3-10', 'Başarılı çıkış: hareket numarası ve raftaki yeni miktar (G-06)', s.is_visible('text=A-03 rafında şimdi 30 adet var.'))
+    kontrol('A3-11', 'Onaya çift dokunma tek istek gönderir (S-05)', rpc_sayisi(s, 'stok_cikis') == 2, rpc_sayisi(s, 'stok_cikis'))
+    goruntu(s, '11-basarili-cikis')
+
+    s.click('#yeni-islem')
+    s.wait_for_selector('#kaydet')
+    form_doldur(s, raf='A-03', miktar='5', neden='uretime', belge='IE-1002')
+    s.evaluate('SAHTE.yanitKaybi = 1')
+    s.click('#kaydet')
+    s.click('#onayla')
+    s.wait_for_selector('text=Bağlantı kesildi')
+    goruntu(s, '12-baglanti-kesildi')
+    s.wait_for_selector('text=Kaydedildi · Hareket No', timeout=10000)
+    kontrol('A3-12', 'Yanıt kaybolunca işlem kimliğiyle sorulur ve "kaydedildi" gösterilir (S-06)', s.is_visible('text=A-03 rafında şimdi 25 adet var.'))
+    kontrol('A3-13', 'Yanıt kaybında işlem yeniden gönderilmez: tek kayıt (S-06, İK-03)', rpc_sayisi(s, 'stok_cikis') == 3 and rpc_sayisi(s, 'islem_sorgula') >= 1)
+
+    s.click('#yeni-islem')
+    s.wait_for_selector('#kaydet')
+    form_doldur(s, raf='A-03', miktar='5', neden='uretime', belge='IE-1003')
+    s.evaluate('SAHTE.kopacak = 1')
+    s.click('#kaydet')
+    s.click('#onayla')
+    s.wait_for_selector('text=İşlem kaydedilmedi', timeout=10000)
+    kontrol('A3-14', 'İstek sunucuya ulaşmadıysa "kaydedilmedi, tekrar göndermek güvenli" denir (S-06)', s.is_visible('#tekrar-gonder'))
+    s.click('#tekrar-gonder')
+    s.wait_for_selector('text=Kaydedildi · Hareket No')
+    kontrol('A3-15', 'Tekrar gönderilince aynı işlem kimliğiyle kaydedilir: A-03 → 20 adet', s.is_visible('text=A-03 rafında şimdi 20 adet var.'))
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/islem/giris?urun=IP-001')
+    s.wait_for_selector('text=IP-001 · Pamuk iplik Ne 20/1')
+    form_doldur(s, raf='A-04', birim='çuval', miktar='2', neden='tedarik')
+    kontrol('A3-16', 'Tedarik girişinde irsaliye zorunlu (İK-14)', s.is_disabled('#kaydet'))
+    form_doldur(s, belge='IRS-2001')
+    s.click('#kaydet')
+    s.click('#onayla')
+    s.wait_for_selector('text=Kaydedildi · Hareket No')
+    kontrol('A3-17', 'Giriş: 2 çuval = 50 kg kaydedilir (G-05, İK-05)', s.is_visible('text=A-04 rafında şimdi 50 kg var.'))
+    goruntu(s, '13-basarili-giris')
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/islem/cikis?urun=BR-002')
+    s.wait_for_selector('text=Bu ürün kullanım dışı (pasif)')
+    kontrol('A3-18', 'Pasif ürünle işlem formu açılmaz, nedeni yazılır (S-13)', s.is_disabled('#kaydet'))
+    kontrol('A3-19', 'Formda yatay kaydırma yok (K-01)', yatay_kaydirma_yok(s))
+
+    s.click('[aria-label="Oturumu kapat"]')
+    giris(s, 'mamul@example.com')
+    s.wait_for_selector('text=Merhaba, Mehmet')
+    s.goto(f'http://127.0.0.1:{PORT}/#/islem/cikis?urun=HV-002')
+    s.wait_for_selector('text=HV-002 · Havlu 70×140, lacivert')
+    s.select_option('#depo', label='MAM · Mamul ve Sevkiyat Deposu')
+    form_doldur(s, raf='M-03', miktar='50', neden='sevkiyat', belge='SVK-3001')
+    s.click('#kaydet')
+    s.click('#onayla')
+    s.wait_for_selector('text=Kritik seviyenin altında')
+    kontrol('A3-20', 'Kritik seviyenin altına düşüren çıkış kaydedilir, uyarı verilir: 180 / 200 (S-07)', s.is_visible('text=Kaydedildi · Hareket No') and s.is_visible('text=MAM deposunda HV-002 stoğu 180 adet; eşik 200 adet.'))
+    goruntu(s, '14-kritik-uyari')
+
+    kontrol('A3-21', 'Tarayıcı konsolunda beklenmeyen hata yok', not [x for x in hatalar if 'Beklenmeyen' in x or 'Uncaught' in x or 'TypeError' in x], hatalar[:3])
+    s.context.close()
+
+
 def main():
     srv = sunucu()
     with sync_playwright() as p:
@@ -204,6 +340,7 @@ def main():
         try:
             adim1(tarayici)
             adim2(tarayici)
+            adim3(tarayici)
         finally:
             tarayici.close()
             srv.shutdown()

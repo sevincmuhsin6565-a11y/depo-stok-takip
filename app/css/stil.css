@@ -35,6 +35,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body { min-height: 100vh; min-height: 100dvh; font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -223,6 +224,22 @@ a.arama-kutusu .sahte { display: flex; align-items: center; min-height: 52px; pa
 .yukleniyor { display: grid; place-items: center; padding: 32px; color: var(--soluk); }
 .donme { width: 28px; height: 28px; border: 3px solid #c9d1cb; border-top-color: var(--ana); border-radius: 50%; animation: don .8s linear infinite; }
 @keyframes don { to { transform: rotate(360deg); } }
+.kucuk-donme { width: 18px; height: 18px; border-width: 2px; flex: none; }
+body.pencere-acik { overflow: hidden; }
+
+/* Ürün seçici */
+.urun-secici > .etiket { display: block; font-weight: 600; margin-bottom: 6px; }
+.secili-urun { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border: 1px solid var(--ana); background: var(--ana-acik); border-radius: 10px; }
+.secili-urun .govde { flex: 1; min-width: 0; }
+.oneri-listesi { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.oneri { width: 100%; min-height: var(--dokunma); display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 10px; background: #fff; cursor: pointer; }
+.oneri:hover:not(:disabled) { border-color: var(--ana); }
+.oneri:disabled { cursor: not-allowed; color: var(--soluk); background: #f6f7f5; }
+.oneri-bos { padding: 8px 4px; }
+.alan .uyari-satiri { font-size: 14px; color: var(--uyari); margin-top: 6px; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
+.alan .donusum { font-size: 14px; color: var(--ana-koyu); margin-top: 6px; font-weight: 650; }
+.zorunlu-isareti { color: var(--hata); font-weight: 700; }
+.form-altligi { position: sticky; bottom: calc(var(--menu-yukseklik) + env(safe-area-inset-bottom)); padding: 12px 0 4px; background: linear-gradient(to bottom, rgba(242, 243, 240, 0), var(--zemin) 30%); }
 
 /* ---------- Giriş ekranı ---------- */
 .giris-sayfasi { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 20px; max-width: 420px; margin: 0 auto; }

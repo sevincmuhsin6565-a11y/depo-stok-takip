@@ -64,3 +64,16 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   - Oturum kapatma: Supabase'in varsayılan davranışı hesabın bütün cihazlardaki oturumlarını kapatıyordu. Canlı demoda telefon ve tablet aynı anda kullanılacağı için yalnız o cihazı kapatacak biçimde değiştirildi.
   - Canlı (https://depo-stok-takip-vert.vercel.app): güvenlik başlıkları geliyor. Giriş yapmadan tablo okuma ve stok çıkışı denendi; veritabanı ikisini de reddetti (42501, "permission denied"). Ayşe hesabıyla girişte yalnız MRK ve URT depoları göründü, menüde Panel yoktu, URT'de BY-001 kritik uyarısı (60 / 80 kg) çıktı, yatay kaydırma yoktu.
 - **Öğrenci notu:** _(doldur)_
+
+## 7. Stok giriş ve çıkışı, onay penceresi (15 Aralık 2026)
+
+- **Araç ve amaç:** Claude (Opus 5.5). Şartname 7.4'ün işlem adımı: stok girişi ve çıkışının uçtan uca çalışması (E-04) ve her işlemin geçtiği onay ve sonuç penceresi (E-11).
+- **Prompt (özet):** "Stok giriş/çıkış formunu ve onay penceresini yaz. Hatalı girişi ekran baştan engellesin; stok kontrolü veritabanında kalsın. Bağlantı koparsa işlem iki kez kaydedilmesin."
+- **AI çıktısı:** Giriş/çıkış formu: birim dönüşümü yazarken görünür; zorunlu alanlar nedene göre değişir; eksik bilgi varken Kaydet kapalıdır. Ortak ürün seçici bileşeni. Onay penceresi: özet → kayıt → başarı, ret ya da belirsiz sonuç. Bağlantı koparsa işlem yeniden gönderilmez; aynı işlem kimliğiyle "kaydedildi mi?" diye sorulur (S-06). Sahte veri katmanına yanıt kaybı ve istek kesintisi taklidi eklendi; 21 yeni test yazıldı.
+- **Ekibin kararı:** Kabul. Raftaki miktardan fazla çıkışta ekran yalnız uyarır, Kaydet'i kapatmaz. Böylece stok kontrolünün veritabanında yapıldığı (K-04) canlı demoda görülebilir (S-03).
+- **Doğrulama ve bulunan sorunlar:** Yerelde 52/52 arayüz testi. Testler ilk sürümde üç gerçek hata yakaladı, hepsi düzeltildi:
+  1. Raf listesinin seçenekleri ekrana eklenmiyordu: tarayıcının `append` metodu diziyi açmıyor.
+  2. "Yetersiz stok" uyarısından sonra raf listesi yenilenirken kullanıcının seçtiği raf kayboluyordu.
+  3. Sonuç penceresi açıkken geri tuşuyla sayfa değişince pencerenin karartısı ekranda kalıyor ve alttaki her şeyi kapatıyordu.
+  Ayrıca güvenlik politikası (CSP), test aracının sayfada kod değerlendirmesini de engelledi; test, beklemeyi sayfa dışından yapacak biçimde değiştirildi. Bu, CSP'nin istenen şekilde çalıştığını gösteriyor. Canlı doğrulama: _(push sonrası eklenecek)_
+- **Öğrenci notu:** _(doldur)_

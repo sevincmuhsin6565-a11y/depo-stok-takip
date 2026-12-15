@@ -8,7 +8,7 @@
 // Test, sayfaya CDN adresinden yüklenen kütüphanenin yerine bunu verir.
 // =====================================================================
 (function () {
-  const SAHTE = window.SAHTE = { gecikme: 30, kopacak: 0, cevapsiz: 0, cagrilar: [], sifre: 'yerel-test' };
+  const SAHTE = window.SAHTE = { gecikme: 30, kopacak: 0, cevapsiz: 0, yanitKaybi: 0, cagrilar: [], sifre: 'yerel-test' };
   const kopya = (x) => JSON.parse(JSON.stringify(x));
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
   const simdi = () => new Date().toISOString();
@@ -141,7 +141,7 @@
   // ---------------- İstek gecikmesi ve kesinti taklidi ----------------
   async function ag(signal) {
     await new Promise((cevap, red) => {
-      const sure = SAHTE.cevapsiz > 0 ? 600000 : SAHTE.gecikme;
+      const sure = SAHTE.cevapsiz > 0 ? (SAHTE.cevapsiz--, 600000) : SAHTE.gecikme;
       const z = setTimeout(cevap, sure);
       signal?.addEventListener('abort', () => { clearTimeout(z); const e = new Error('The operation was aborted.'); e.name = 'AbortError'; red(e); });
     });
@@ -442,7 +442,11 @@
           if (!oturum) return hata(`permission denied for function ${ad}`, null, '42501');
           const f = RPC[ad];
           if (!f) return hata(`Could not find the function public.${ad}`, null, 'PGRST202');
-          try { return { data: kopya(f(kopya(parametreler))), error: null }; } catch (e) { if (e instanceof Red) return hata(e.message, e.hint, e.code); throw e; }
+          let sonuc;
+          try { sonuc = { data: kopya(f(kopya(parametreler))), error: null }; } catch (e) { if (e instanceof Red) return hata(e.message, e.hint, e.code); throw e; }
+          // İşlem veritabanında yapıldı ama yanıt kullanıcıya ulaşmadı (S-06)
+          if (SAHTE.yanitKaybi > 0) { SAHTE.yanitKaybi--; return { data: null, error: { message: 'TypeError: Failed to fetch', details: '', hint: '', code: '' } }; }
+          return sonuc;
         };
         return { abortSignal(s) { sinyal = s; return this; }, then(c, r) { return calistir().then(c, r); } };
       },
