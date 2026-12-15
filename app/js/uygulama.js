@@ -101,7 +101,7 @@ function kabukKur() {
   const ustBar = h('header', { class: 'ust-bar' },
     h('div', { class: 'marka' }, simge('kutu', 26), h('span', null, 'Örnek Tekstil')),
     h('div', { class: 'kisi' }, durum.kullanici.ad_soyad),
-    h('button', { class: 'ust-dugme', type: 'button', 'aria-label': 'Oturumu kapat', title: 'Oturumu kapat', onclick: () => oturumuKapat() }, simge('oturumuKapat')));
+    h('button', { class: 'ust-dugme', type: 'button', 'aria-label': 'Oturumu kapat', title: 'Oturumu kapat', onclick: () => { history.replaceState(null, '', `${location.pathname}#/`); oturumuKapat(); } }, simge('oturumuKapat')));
   bosalt(kok).append(h('div', { class: 'kabuk' }, ustBar, icerik, altMenu));
 }
 
@@ -128,11 +128,12 @@ export async function yonlendir() {
   altMenu.querySelector(`[data-menu="${rota.menu}"]`)?.setAttribute('aria-current', 'page');
   alan.append(yukleniyor());
   try {
-    const modul = await rota.ekran().catch(() => null);
+    const modul = await ekranYukle(rota);
     if (sira !== cizimSirasi) return;
     bosalt(alan);
     if (!modul) {
-      alan.append(durumKutusu('bilgi', 'Bu ekran hazırlanıyor', 'Geliştirme sürüyor; bir sonraki adımda eklenecek.'));
+      alan.append(durumKutusu('belirsiz', 'Ekran yüklenemedi', 'Bağlantınızı kontrol edip sayfayı yenileyin.'),
+        h('p', { class: 'ortala' }, h('button', { class: 'dugme ikincil', type: 'button', onclick: () => location.reload() }, simge('yenile', 20), 'Sayfayı yenile')));
       return;
     }
     await modul.default(alan, { eslesme: yol.match(rota.yol), sorgu });
@@ -145,6 +146,24 @@ export async function yonlendir() {
       h('p', { class: 'ortala' }, h('button', { class: 'dugme ikincil', type: 'button', onclick: yonlendir }, simge('yenile', 20), 'Tekrar dene')));
   }
   window.scrollTo(0, 0);
+}
+
+// Ekran modülünü yükler. Yeni sürüm yayına çıktığında açık kalmış bir sekmede eski
+// kodla yeni modül uyuşmayabilir ya da dosya adı değişmiş olabilir; bu durumda sayfa
+// bir kez kendiliğinden yenilenir (sonsuz döngüyü sessionStorage'daki işaret önler).
+async function ekranYukle(rota) {
+  const isaret = 'ekran-yenilendi';
+  try {
+    const modul = await rota.ekran();
+    try { sessionStorage.removeItem(isaret); } catch { /* depolama kapalı olabilir */ }
+    return modul;
+  } catch (e) {
+    console.error('Ekran yüklenemedi:', e);
+    let yenilendi = true;
+    try { yenilendi = !!sessionStorage.getItem(isaret); if (!yenilendi) sessionStorage.setItem(isaret, '1'); } catch { /* */ }
+    if (!yenilendi) { location.reload(); return new Promise(() => {}); }
+    return null;
+  }
 }
 
 // Depo seçimi değişince ekranı yeniden çiz

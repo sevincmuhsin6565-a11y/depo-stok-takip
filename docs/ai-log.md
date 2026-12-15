@@ -75,5 +75,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   1. Raf listesinin seçenekleri ekrana eklenmiyordu: tarayıcının `append` metodu diziyi açmıyor.
   2. "Yetersiz stok" uyarısından sonra raf listesi yenilenirken kullanıcının seçtiği raf kayboluyordu.
   3. Sonuç penceresi açıkken geri tuşuyla sayfa değişince pencerenin karartısı ekranda kalıyor ve alttaki her şeyi kapatıyordu.
-  Ayrıca güvenlik politikası (CSP), test aracının sayfada kod değerlendirmesini de engelledi; test, beklemeyi sayfa dışından yapacak biçimde değiştirildi. Bu, CSP'nin istenen şekilde çalıştığını gösteriyor. Canlı doğrulama: _(push sonrası eklenecek)_
+  Ayrıca güvenlik politikası (CSP), test aracının sayfada kod değerlendirmesini de engelledi; test, beklemeyi sayfa dışından yapacak biçimde değiştirildi. Bu, CSP'nin istenen şekilde çalıştığını gösteriyor.
+  Canlı doğrulama (sürüm ec3b228, Ayşe hesabı): A-03'te 40 adet varken 60 adet çıkış denendi; gerçek veritabanı reddetti ve mesaj ekranda aynen göründü (S-03). 10 adetlik çıkışta onay düğmesine çift tıklandı; tek hareket kaydedildi (#13, S-05). Yayından önce açık kalmış sekmede eski CSS'in bellekte kaldığı görüldü; yenileyince düzeldi.
 - **Öğrenci notu:** _(doldur)_

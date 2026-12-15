@@ -6,7 +6,7 @@
 //      işlem kimliğiyle "kaydedildi mi?" diye sorulur (S-06, İK-03).
 
 import { vt, oku, islemCagir } from './vt.js';
-import { h, bosalt, durumKutusu, miktarYaz } from './ui.js';
+import { h, bosalt, cocukEkle, durumKutusu, miktarYaz } from './ui.js';
 import { hataBilgisi } from './mesajlar.js';
 import { oturumuKapat } from './uygulama.js';
 
@@ -26,7 +26,8 @@ const SORGU_ARALIGI = 5000;
  * @param {string} [p.onayMetni]     Onay düğmesinin metni
  * @param {boolean} [p.tehlikeli]    Onay düğmesi kırmızı olsun mu
  * @param {Function} [p.bitti]       (sonuc) => başarıdan sonra; "Yeni işlem" düğmesine basılınca
- * @returns {Promise<object|null>}   başarılıysa işlemin sonucu, vazgeçilirse null
+ * @param {string} [p.yeniMetni]     Başarıdan sonraki düğmenin metni (varsayılan "Yeni işlem")
+ * @returns {Promise<object|null>}   başarılıysa işlemin sonucu, reddedildiyse { reddedildi: true }, vazgeçilirse null
  */
 export function islemPenceresi(p) {
   return new Promise((coz) => {
@@ -34,7 +35,7 @@ export function islemPenceresi(p) {
     const pencere = h('div', { class: 'alt-pencere', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pencere-basligi' });
     ortu.append(pencere);
     let durum = 'onay';
-    let sonucDegeri = null;
+    let sonucDegeri = null;   // başarıda işlemin sonucu; retten sonra { reddedildi: true }; vazgeçilirse null
     let sorguZamani = null;
     const onceOdak = document.activeElement;
 
@@ -54,7 +55,8 @@ export function islemPenceresi(p) {
     ortu.addEventListener('click', (olay) => { if (olay.target === ortu && durum === 'onay') kapat(); });
 
     function cerceve(...icerik) {
-      bosalt(pencere).append(h('div', { class: 'tutamak', 'aria-hidden': 'true' }), h('h2', { id: 'pencere-basligi' }, p.baslik), ...icerik);
+      // cocukEkle: false/null öğeler (koşullu uyarılar) metin olarak yazılmaz
+      cocukEkle(bosalt(pencere), [h('div', { class: 'tutamak', 'aria-hidden': 'true' }), h('h2', { id: 'pencere-basligi' }, p.baslik), icerik]);
       pencere.querySelector('button')?.focus();
     }
 
@@ -105,13 +107,14 @@ export function islemPenceresi(p) {
           : durumKutusu('basari', b.baslik, b.metin),
         ...(b.ek || []),
         h('div', { class: 'dugme-grubu' },
-          h('button', { class: 'dugme buyuk', type: 'button', id: 'yeni-islem', onclick: () => { kapat(); p.bitti?.(sonuc); } }, 'Yeni işlem'),
+          h('button', { class: 'dugme buyuk', type: 'button', id: 'yeni-islem', onclick: () => { kapat(); p.bitti?.(sonuc); } }, p.yeniMetni || 'Yeni işlem'),
           h('a', { class: 'dugme ikincil buyuk', href: '#/', onclick: () => kapat() }, 'Ana ekran')));
     }
 
     // 3b. Ret
     function hataCiz(hata) {
       durum = 'hata';
+      sonucDegeri = { reddedildi: true, kod: hata.kod };
       const bilgi = hataBilgisi(hata);
       if (bilgi.kod === 'OTURUM' || bilgi.kod === 'S-14') {
         kapat();
@@ -176,4 +179,3 @@ export function digerRaflar(satirlar, birim) {
     h('p', { class: 'kalin' }, 'Bu depoda ürünün bulunduğu raflar'),
     h('ul', { class: 'liste' }, satirlar.map((r) => h('li', { class: 'satir-ayrik' }, h('span', null, `Raf ${r.raf_kod}`), h('span', { class: 'kalin sayi' }, miktarYaz(r.miktar, birim))))))];
 }
-

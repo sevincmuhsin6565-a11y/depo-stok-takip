@@ -26,10 +26,10 @@ export default async function anaEkran(alan) {
   let kritikSorgu = vt.from('v_depo_stok').select('urun_id, urun_kod, urun_ad, temel_birim, depo_kod, toplam, esik').eq('kritik', true).order('urun_kod');
   if (depoId) kritikSorgu = kritikSorgu.eq('depo_id', depoId);
 
-  // Gönderen kişi kendi transferini teslim alamaz (İK-07); sayıya yalnız teslim alabileceği transferler girer
+  // Gönderen kişi kendi transferini teslim alamaz (İK-07); sayıya yalnız teslim alabileceği transferler girer.
+  // Seçili depodan bağımsız: kullanıcının yetkili olduğu tüm depolara gelenler sayılır (E-06 listesiyle aynı).
   let gelenSorgu = vt.from('v_transfer').select('transfer_no', { count: 'exact', head: true }).eq('durum', 'yolda').neq('gonderen_id', benim);
-  if (depoId) gelenSorgu = gelenSorgu.eq('hedef_depo_id', depoId);
-  else if (!sorumluMu()) gelenSorgu = gelenSorgu.in('hedef_depo_id', durum.depolar.map((d) => d.id));
+  if (!sorumluMu()) gelenSorgu = gelenSorgu.in('hedef_depo_id', durum.depolar.map((d) => d.id));
 
   const [kritikler, gelenSayisi] = await Promise.all([oku(kritikSorgu), say(gelenSorgu)]);
 

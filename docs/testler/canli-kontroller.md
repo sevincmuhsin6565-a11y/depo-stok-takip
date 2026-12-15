@@ -18,3 +18,6 @@ Adres: https://depo-stok-takip-vert.vercel.app · Her kontrol, yayındaki sürü
 | 15.12.2026 | cd7ea4e | Arama: "BORNOZ" → BR-001 ve "Pasif" etiketli BR-002 (S-13) | Geçti |
 | 15.12.2026 | cd7ea4e | Ürün kartı IP-001 (Ayşe): MRK 2.250 kg (A-01 1.500, A-02 750; eşik 500), URT 200 kg (H-01; eşik 100) (G-04) | Geçti |
 | 15.12.2026 | cd7ea4e | Hareket geçmişi (Ayşe, URT): 3 açılış hareketi, yeniden eskiye (G-09) | Geçti |
+| 15.12.2026 | ec3b228 | Ayşe: MRK / A-03'ten 60 adet AM-001 çıkışı (rafta 40) (S-03) | Veritabanı reddetti: "Yetersiz stok: A-03 rafında 40 adet var, 60 adet istendi." Diğer raflar listelendi (A-03 40, B-02 1.000); stok değişmedi |
+| 15.12.2026 | ec3b228 | Aynı formda 10 adet; onay düğmesine çift tıklama (G-06, S-05) | Tek kayıt: Hareket No 13, "A-03 rafında şimdi 30 adet var." Geçmişte yalnız #13 var |
+| 15.12.2026 | ec3b228 | Yayından önce açılmış sekme | Yeni ekranlar yüklendi ama eski CSS bellekte kaldı; sayfa yenilenince düzeldi. 4. adımda modül yüklenemezse sayfanın bir kez kendiliğinden yenilenmesi eklendi |
