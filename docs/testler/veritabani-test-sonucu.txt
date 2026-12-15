@@ -1,13 +1,45 @@
-Veritabanı test sonucu · 14.12.2026 21:31 · 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+Veritabanı test sonucu · 15.12.2026 20:27 · 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 Komut: bash supabase/test/calistir.sh
 
 1) Supabase taklidi (süper kullanıcı), proje dosyaları 01–04 (proje_sahibi)
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:210: NOTICE:  trigger "hareket_degistirilemez" for relation "public.hareket" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:30: NOTICE:  policy "depo_okuma" for relation "public.depo" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:34: NOTICE:  policy "raf_okuma" for relation "public.raf" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:38: NOTICE:  policy "urun_okuma" for relation "public.urun" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:42: NOTICE:  policy "kritik_okuma" for relation "public.kritik_seviye" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:47: NOTICE:  policy "kullanici_okuma" for relation "public.kullanici" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:51: NOTICE:  policy "yetki_okuma" for relation "public.depo_yetki" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:56: NOTICE:  policy "stok_okuma" for relation "public.stok" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:60: NOTICE:  policy "transfer_okuma" for relation "public.transfer" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:64: NOTICE:  policy "sayim_okuma" for relation "public.sayim" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:68: NOTICE:  policy "hareket_okuma" for relation "public.hareket" does not exist, skipping
+psql:/home/claude/depo-stok-takip/supabase/03_guvenlik.sql:76: NOTICE:  policy "islem_okuma" for relation "public.islem_kaydi" does not exist, skipping
 2) Demo kullanıcıları: Supabase Auth'un yaptığı gibi supabase_auth_admin rolüyle eklenir
    tetikleyicinin açtığı profil sayısı: 3
 3) Tekrar çalıştırılabilirlik: 01–05 ikinci kez (proje_sahibi)
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:12: NOTICE:  schema "ic" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:22: NOTICE:  relation "depo" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:33: NOTICE:  relation "raf" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:49: NOTICE:  relation "urun" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:60: NOTICE:  relation "kullanici" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:69: NOTICE:  relation "depo_yetki" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:79: NOTICE:  relation "kritik_seviye" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:91: NOTICE:  relation "stok" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:92: NOTICE:  relation "stok_raf_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:104: NOTICE:  relation "islem_kaydi" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:132: NOTICE:  relation "transfer" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:133: NOTICE:  relation "transfer_yolda_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:154: NOTICE:  relation "sayim" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:156: NOTICE:  relation "sayim_tek_bekleyen" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:195: NOTICE:  relation "hareket" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:196: NOTICE:  relation "hareket_urun_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:197: NOTICE:  relation "hareket_kullanici_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:198: NOTICE:  relation "hareket_zaman_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:199: NOTICE:  relation "hareket_kaynak_idx" already exists, skipping
+psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:200: NOTICE:  relation "hareket_hedef_idx" already exists, skipping
 4) Testler
- Test | Sonuç |                                                     Açıklama                                                     
-------+-------+------------------------------------------------------------------------------------------------------------------
+ Test | Sonuç |                                                            Açıklama                                                             
+------+-------+---------------------------------------------------------------------------------------------------------------------------------
  T01  | GEÇTİ | Giriş: 2 çuval iplik 50 kg olarak kaydedilir (G-05, İK-05, S-01)
  T02a | GEÇTİ | Adet birimli üründe 2,5 adet reddedilir (S-02, İK-04)
  T02b | GEÇTİ | Sıfır miktar reddedilir (S-02)
@@ -76,10 +108,12 @@ Komut: bash supabase/test/calistir.sh
  T24a | GEÇTİ | Defter tutarlılığı: her raftaki stok, hareketlerin toplamına eşit (K-03, K-08)
  T24b | GEÇTİ | Yoldaki miktar, transfer hareketleriyle tutarlı (İK-08)
  T24c | GEÇTİ | Hiçbir rafta eksi stok yok (İK-01, B-03)
+ T26a | GEÇTİ | Fonksiyonlarda WHERE koşulu olmayan UPDATE veya DELETE yok (Supabase pg_safeupdate)
+ T26b | GEÇTİ | Sorumlu demo verisini sıfırlar: 12 açılış hareketi, açık transfer ve sayım yok, raflar ve BR-002 dışındaki ürünler etkin (G-18)
 
  Geçen | Kalan | Toplam 
 -------+-------+--------
-    68 |     0 |     68
+    70 |     0 |     70
 
 5) Eşzamanlılık testleri
 E1 · Son 10 adet için iki eşzamanlı çıkış (S-04)
@@ -94,6 +128,6 @@ E2 · Aynı işlemin eşzamanlı ikinci gönderimi (S-05)
   E2a  GEÇTİ  İkinci istek yeni işlem yapmadı, ilkinin sonucunu aldı
   E2b  GEÇTİ  Tek hareket var; stok bir kez arttı (100 kg)
 E3 · 8 eşzamanlı oturum × 25 işlem (200 işlem)
-    hata 0, kilitlenme (deadlock) 0, kaydedilen hareket 200, A-01 + A-02 = 2206.00 kg (beklenen 2206.00)
+    hata 0, kilitlenme (deadlock) 0, kaydedilen hareket 200, A-01 + A-02 = 2168.00 kg (beklenen 2168.00)
   E3a  GEÇTİ  200 işlemin hepsi kaydedildi; kilitlenme yok
   E3b  GEÇTİ  Her raftaki stok hareket defteriyle tutarlı; toplam beklenen değerde

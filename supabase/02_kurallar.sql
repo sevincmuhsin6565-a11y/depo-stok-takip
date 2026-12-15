@@ -934,10 +934,13 @@ begin
   -- fonksiyon (veritabanı sahibi yetkisiyle) hareketleri sıfırlayabilir.
   truncate public.hareket, public.transfer, public.sayim, public.stok, public.islem_kaydi restart identity;
 
-  update public.urun set aktif = (kod <> 'BR-002');
-  update public.raf set aktif = true;
+  -- Supabase, API'den gelen isteklerde WHERE koşulu olmayan UPDATE ve DELETE
+  -- komutlarını engeller (pg_safeupdate). Bu yüzden her komut değişecek
+  -- satırları açıkça seçer.
+  update public.urun set aktif = (kod <> 'BR-002') where aktif is distinct from (kod <> 'BR-002');
+  update public.raf set aktif = true where not aktif;
 
-  delete from public.kritik_seviye;
+  delete from public.kritik_seviye where urun_id is not null;   -- birincil anahtar: bütün satırlar
   insert into public.kritik_seviye (urun_id, depo_id, esik)
   select u.id, d.id, x.esik
   from (values ('IP-001', 'MRK', 500), ('IP-001', 'URT', 100), ('BY-001', 'MRK', 100), ('BY-001', 'URT', 80),

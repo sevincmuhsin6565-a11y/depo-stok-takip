@@ -471,3 +471,48 @@ select test.kaydet('T24b', 'Yoldaki miktar, transfer hareketleriyle tutarlı (İ
   = (select coalesce(sum(miktar), 0) from public.transfer where durum = 'yolda'));
 
 select test.kaydet('T24c', 'Hiçbir rafta eksi stok yok (İK-01, B-03)', (select coalesce(min(miktar), 0) >= 0 from public.stok));
+
+
+-- =====================================================================
+-- G. Demo verisini sıfırlama (G-18) ve Supabase ortam kuralı
+-- =====================================================================
+-- Supabase, API'den gelen isteklerde WHERE koşulu olmayan UPDATE ve DELETE
+-- komutlarını engeller (pg_safeupdate eklentisi). Yerel PostgreSQL'de bu
+-- eklenti yok; bu yüzden proje fonksiyonlarının gövdeleri taranır. Kural,
+-- 15.12.2026'da canlı uygulamada demo sıfırlama denenirken ortaya çıktı.
+with ifadeler as (
+  select p.proname as fonksiyon, m[1] as ifade
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  cross join lateral regexp_matches(
+    regexp_replace(p.prosrc, '--[^\n]*', '', 'g'),
+    '(update\s+(?:public|ic)\.\w+(?:\s+(?:as\s+)?\w+)?\s+set\s[^;]*;|delete\s+from\s+(?:public|ic)\.\w+[^;]*;)', 'gi') m
+  where n.nspname in ('public', 'ic')
+), wheresiz as (
+  select * from ifadeler where ifade !~* '\mwhere\M'
+)
+select test.kaydet('T26a', 'Fonksiyonlarda WHERE koşulu olmayan UPDATE veya DELETE yok (Supabase pg_safeupdate)',
+  (select count(*) = 0 from wheresiz) and (select count(*) > 0 from ifadeler),
+  (select coalesce(string_agg(fonksiyon || ': ' || left(regexp_replace(ifade, '\s+', ' ', 'g'), 90), ' | '),
+                   (select count(*) from ifadeler) || ' ifade tarandı') from wheresiz));
+
+-- Sorumlu, uygulamadaki düğmenin çağırdığı fonksiyonla demo verisini sıfırlar
+set role authenticated;
+select test.kimlik('sorumlu@example.com');
+do $$
+declare r jsonb;
+begin
+  r := public.demo_verisi_yukle();
+  perform test.kaydet('T26b', 'Sorumlu demo verisini sıfırlar: 12 açılış hareketi, açık transfer ve sayım yok, raflar ve BR-002 dışındaki ürünler etkin (G-18)',
+    (r ->> 'acilis_hareketi')::int = 12
+    and (select count(*) from public.v_hareket) = 12
+    and (select count(*) from public.v_transfer) = 0
+    and (select count(*) from public.v_sayim) = 0
+    and test.stok('IP-001', 'MRK', 'A-01') = 1500
+    and test.stok('AM-001', 'MRK', 'A-03') = 40
+    and not exists (select 1 from public.raf where not aktif)
+    and (select array_agg(kod order by kod) from public.urun where not aktif) = array['BR-002']
+    and (select count(*) from public.kritik_seviye) = 8,
+    r::text);
+end $$;
+reset role;

@@ -57,7 +57,7 @@ Canlı demodan önce sorumlu hesabıyla **Panel > Yönetim > Demo verisi** böl�
 app/              Arayüz: index.html, css/, js/ (ekranlar js/ekranlar/ altında)
 scripts/          Yayın sırasında app/config.js dosyasını ortam değişkenlerinden üreten betik
 supabase/         Veritabanı kurulum dosyaları (tablolar, kurallar, RLS, örnek veri)
-supabase/test/    Yerel veritabanı testleri (68 kural testi, 7 eşzamanlılık kontrolü)
+supabase/test/    Yerel veritabanı testleri (70 kural testi, 7 eşzamanlılık kontrolü)
 test/arayuz/      Tarayıcıda çalışan arayüz testleri (sahte veri katmanıyla)
 docs/             Veri modeli, diyagramlar, test çıktıları ve AI Development Log
 vercel.json       Yayın ayarları ve güvenlik başlıkları (CSP)

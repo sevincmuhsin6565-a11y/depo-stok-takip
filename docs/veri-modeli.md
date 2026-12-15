@@ -244,5 +244,5 @@ Görünümler okuyan kullanıcının yetkileriyle çalışır (`security_invoker
 
 Veritabanı, Supabase'e yüklenmeden önce yerel bir PostgreSQL 16'da test edildi. Test ortamı Supabase'in rollerini taklit eder. Proje dosyaları süper kullanıcıyla değil, Supabase'deki gibi yetkisi sınırlı bir rolle çalıştırılır. Çalıştırma: `bash supabase/test/calistir.sh`
 
-- 68 kural testi: miktar ve birim, stok yeterliliği, yetkiler, transfer, sayım, ters kayıt, pasif ürün, raf ve kullanıcı, doğrudan tablo yazma, defter tutarlılığı.
+- 70 kural testi: miktar ve birim, stok yeterliliği, yetkiler, transfer, sayım, ters kayıt, pasif ürün, raf ve kullanıcı, doğrudan tablo yazma, defter tutarlılığı, demo verisini sıfırlama ve Supabase ortam kuralı (WHERE koşulsuz UPDATE/DELETE yok).
 - 7 eşzamanlılık kontrolü: iki kullanıcının aynı anda son stoğu çıkarması (S-04), aynı işlemin eşzamanlı ikinci gönderimi (S-05), 8 oturumda aynı anda 200 işlem.

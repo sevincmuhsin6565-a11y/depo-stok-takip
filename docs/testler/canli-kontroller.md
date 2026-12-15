@@ -25,4 +25,12 @@ Adres: https://depo-stok-takip-vert.vercel.app · Her kontrol, yayındaki sürü
 | 15.12.2026 | df28c3e | Ayşe: depo transferi MRK / A-01 → URT, 100 kg (G-08) | "Gönderildi · Transfer No 1 · 100 kg yolda (URT). A-01 rafında 1.300 kg kaldı." Hedef depo listesi: MAM, URT |
 | 15.12.2026 | df28c3e | Ayşe'nin URT yetkisi var; kendi gönderdiği transferi teslim alabilir mi? (İK-07, S-09) | Hayır: ana ekranda "teslim bekleyen" kartı yok; Gelen transferler ekranında transfer "Gönderdiğim" bölümünde, Teslim al düğmesi yok |
 | 15.12.2026 | df28c3e | Ayşe: kör sayım MRK / A-04, sayılan 95 kg (G-11, S-10) | Raf listesinde ve onayda sistem miktarı görünmedi. Kayıttan sonra: sistem 100, sayılan 95, fark −5 kg; "Depo sorumlusunun onayını bekliyor", stok değişmedi (Sayım No 1) |
+| 15.12.2026 | 4451ee2 | Selin (sorumlu) paneli (E-09) | Kritik stok 1, bekleyen sayım 1, yoldaki transfer 1, bugünkü hareket 15; hepsi veritabanıyla tutarlı |
+| 15.12.2026 | 4451ee2 | Selin: Ayşe'nin sayımını onaylama, A-04 fark −5 kg (G-12, İK-10) | Onay penceresinde "100 kg → 95 kg". "Onaylandı · Hareket No 16 · A-04 rafında şimdi 95 kg var." |
+| 15.12.2026 | 4451ee2 | Selin: Transfer No 1'i iptal etme (İK-08, İK-09) | Gerekçe yazılmadan düğme kapalı. "İptal edildi · 100 kg A-01 rafına geri döndü; rafta şimdi 1.400 kg var." |
+| 15.12.2026 | 4451ee2 | Selin: #13 çıkışına ters kayıt (G-14, İK-11) | "Düzeltildi · Hareket No 18 · A-03 rafına 10 adet eklendi." Geçmişte #13 "Düzeltildi", #18 "#13 için"; ikinci ters kayıt düğmesi yok |
+| 15.12.2026 | 4451ee2 | Yönetim: kullanıcı listesi ve raf durumları (G-17, S-13) | Üç kullanıcı, rolleri ve depoları doğru. Stoklu rafların "Pasife al" düğmesi kapalı |
+| 15.12.2026 | 4451ee2 | Yönetim: demo verisini sıfırla (G-18) | **Kaldı:** "UPDATE requires a WHERE clause". Supabase, API isteklerinde WHERE koşulsuz UPDATE/DELETE'i engelliyor (pg_safeupdate). İşlem tek parça olduğu için geri alındı; veri değişmedi. Fonksiyon düzeltildi, yerel teste bu kuralı tarayan T26a eklendi |
+| 15.12.2026 | 4451ee2 + veritabanı düzeltmesi | Düzeltilmiş `ic.demo_yukle` Supabase SQL Editor'de çalıştırıldı (öğrenci değişikliği okuyup onayladı); yeni tanım `pg_proc` sorgusuyla doğrulandı | Geçti |
+| 15.12.2026 | 4451ee2 + veritabanı düzeltmesi | Yönetim: demo verisini sıfırla, ikinci deneme (G-18) | "Demo verisi yüklendi · 12 açılış hareketi". Panel: bekleyen sayım 0, yoldaki transfer 0, bugünkü hareket 12. AM-001: A-03 40, B-02 1.000, H-03 10 adet |
 
