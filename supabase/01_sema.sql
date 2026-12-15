@@ -2,7 +2,7 @@
 -- 01_sema.sql · Mobil Depo ve Stok Takip Sistemi · CENG 409
 -- Tablolar, kısıtlar, indeksler ve değiştirilemezlik kuralı.
 --
--- Her tablo ve alanın gerekçesi docs/veri-sozlugu.md dosyasında;
+-- Her tablo ve alanın gerekçesi docs/veri-modeli.md dosyasında;
 -- numaralar (G, İK, VG, S) analiz dokümanındaki numaralardır.
 -- Supabase > SQL Editor'da 1. sırada çalıştırılır. Tekrar çalıştırılabilir.
 -- =====================================================================
