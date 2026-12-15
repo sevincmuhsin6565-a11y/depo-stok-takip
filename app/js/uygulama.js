@@ -99,7 +99,7 @@ function kabukKur() {
   altMenu = h('nav', { class: 'alt-menu', 'aria-label': 'Ana menü' },
     menuOgeleri.map(([ad, adres, simgeAdi, etiket]) => h('a', { href: adres, dataset: { menu: ad } }, simge(simgeAdi), etiket)));
   const ustBar = h('header', { class: 'ust-bar' },
-    h('div', { class: 'marka' }, simge('kutu', 26), h('span', null, 'Örnek Tekstil Depo')),
+    h('div', { class: 'marka' }, simge('kutu', 26), h('span', null, 'Örnek Tekstil')),
     h('div', { class: 'kisi' }, durum.kullanici.ad_soyad),
     h('button', { class: 'ust-dugme', type: 'button', 'aria-label': 'Oturumu kapat', title: 'Oturumu kapat', onclick: () => oturumuKapat() }, simge('oturumuKapat')));
   bosalt(kok).append(h('div', { class: 'kabuk' }, ustBar, icerik, altMenu));

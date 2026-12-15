@@ -10,7 +10,7 @@ CENG 409 Sistem Analizi ve Tasarımı · 2026–2027 Güz dönem projesi · Pamu
 
 | | |
 | --- | --- |
-| Canlı uygulama | _(Vercel yayını sonrası eklenecek)_ |
+| Canlı uygulama | https://depo-stok-takip-vert.vercel.app |
 | Kaynak kod | https://github.com/sevincmuhsin6565-a11y/depo-stok-takip |
 
 ## Test hesapları

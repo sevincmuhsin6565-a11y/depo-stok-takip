@@ -133,12 +133,77 @@ def adim1(tarayici):
     s.context.close()
 
 
+def adim2(tarayici):
+    print('Adım 2 · Arama, ürün kartı, hareket geçmişi')
+    hatalar = []
+    s = yeni_sayfa(tarayici, hatalar)
+    giris(s, 'mamul@example.com')
+    s.wait_for_selector('text=Merhaba, Mehmet')
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/ara')
+    s.wait_for_selector('text=Tüm ürünler')
+    kontrol('A2-01', 'Arama ekranı boşken tüm ürünleri listeler (E-03)', s.locator('.liste-baglanti').count() == 7)
+    s.fill('#arama', 'havlu')
+    s.wait_for_selector('text=2 sonuç')
+    adlar = s.eval_on_selector_all('.liste-baglanti .ad', 'els => els.map(e => e.textContent)')
+    kontrol('A2-02', '"havlu" yazınca HV-001 ve HV-002 listelenir (G-03)', adlar == ['HV-001 · Havlu 50×90, beyaz', 'HV-002 · Havlu 70×140, lacivert'], adlar)
+    s.fill('#arama', 'IPLIK')
+    s.wait_for_selector('text=1 sonuç')
+    kontrol('A2-03', 'Büyük harf ve Türkçe karakter sonucu değiştirmez: "IPLIK" → IP-001 (G-03)', s.is_visible('text=IP-001 · Pamuk iplik Ne 20/1'))
+    s.fill('#arama', 'xyz')
+    s.wait_for_selector('text=için ürün bulunamadı')
+    kontrol('A2-04', 'Sonuç yoksa "bulunamadı" mesajı çıkar (G-03)', True)
+    s.fill('#arama', 'bornoz')
+    s.wait_for_selector('text=2 sonuç')
+    kontrol('A2-05', 'Pasif ürün "Pasif" etiketiyle listelenir (S-13)', s.locator('.rozet.pasif').count() == 1)
+    goruntu(s, '05-arama')
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/urun/HV-002')
+    s.wait_for_selector('text=MAM · Mamul ve Sevkiyat Deposu')
+    metin = s.inner_text('.ekran')
+    kontrol('A2-06', 'Ürün kartı: depo toplamı, kritik seviye ve raf miktarı görünür (G-04)', '230 adet' in metin and '200 adet' in metin and 'Raf M-03' in metin, metin[:200])
+    kontrol('A2-07', 'Ürün kartında paket bilgisi: 1 koli = 12 adet', '1 koli = 12 adet' in metin)
+    kontrol('A2-08', 'Aktif üründe işlem düğmeleri ürünü seçili açar', s.get_attribute('a[href^="#/islem/cikis"]', 'href') == '#/islem/cikis?urun=HV-002')
+    kontrol('A2-09', 'Son hareketlerde açılış girişi görünür', 'Giriş · #' in metin)
+    goruntu(s, '06-urun-karti')
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/urun/BR-002')
+    s.wait_for_selector('text=Bu ürün kullanım dışı (pasif)')
+    kontrol('A2-10', 'Pasif üründe işlem düğmeleri yok, nedeni yazılı (S-13)', s.locator('a[href^="#/islem/"]').count() == 0)
+
+    s.goto(f'http://127.0.0.1:{PORT}/#/gecmis')
+    s.wait_for_selector('text=Hareket geçmişi')
+    s.wait_for_selector('.liste li')
+    kontrol('A2-11', 'Mehmet yalnız URT ve MAM hareketlerini görür (İK-06)', 'MRK' not in s.inner_text('.liste'))
+    s.click('summary')
+    s.select_option('#f-urun', label='HV-001 · Havlu 50×90, beyaz')
+    s.wait_for_selector('text=2 hareket')
+    kontrol('A2-12', 'Ürün filtresi çalışır: HV-001 için 2 açılış hareketi (G-09)', True)
+    s.select_option('#f-tur', label='Çıkış')
+    s.wait_for_selector('text=Bu filtrelere uyan hareket yok.')
+    kontrol('A2-13', 'Tür filtresi çalışır; sonuç yoksa bilgi verilir', True)
+    kontrol('A2-14', 'Personelde "Ters kayıt" düğmesi yok (S-11)', s.locator('button:has-text("Ters kayıt")').count() == 0)
+    kontrol('A2-15', 'Geçmiş ekranında yatay kaydırma yok (K-01)', yatay_kaydirma_yok(s))
+    goruntu(s, '07-gecmis')
+
+    s.click('[aria-label="Oturumu kapat"]')
+    giris(s, 'hammadde@example.com')
+    s.wait_for_selector('text=Merhaba, Ayşe')
+    s.goto(f'http://127.0.0.1:{PORT}/#/urun/HV-001')
+    s.wait_for_selector('text=Yetkili olduğunuz depolarda bu ürüne ait kayıt yok.')
+    kontrol('A2-16', 'Ayşe, yetkisi olmayan MAM deposundaki HV-001 stoğunu görmez (İK-06)', True)
+
+    kontrol('A2-17', 'Tarayıcı konsolunda hata yok', not hatalar, hatalar[:3])
+    s.context.close()
+
+
 def main():
     srv = sunucu()
     with sync_playwright() as p:
         tarayici = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         try:
             adim1(tarayici)
+            adim2(tarayici)
         finally:
             tarayici.close()
             srv.shutdown()
