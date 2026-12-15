@@ -54,7 +54,8 @@ export default async function gelenEkrani(alan) {
       h('option', { value: '' }, 'Hedef raf seçin'),
       raflar.map((r) => {
         const m = stoklar.find((s) => s.raf_id === r.id)?.miktar;
-        return h('option', { value: r.id }, `${r.kod} · ${m ? `${miktarYaz(m, t.temel_birim)} var` : 'boş'}`);
+        // Raftaki miktar yalnız bu ürünün miktarıdır; rafta başka ürün olabilir
+        return h('option', { value: r.id }, `${r.kod} · ${miktarYaz(m || 0, t.temel_birim)}`);
       }));
     const onayla = h('button', { class: 'dugme tam buyuk', type: 'button', disabled: true }, 'Teslim almayı onayla');
     rafSec.addEventListener('change', () => { onayla.disabled = !rafSec.value; });

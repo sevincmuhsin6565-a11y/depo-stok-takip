@@ -21,3 +21,8 @@ Adres: https://depo-stok-takip-vert.vercel.app · Her kontrol, yayındaki sürü
 | 15.12.2026 | ec3b228 | Ayşe: MRK / A-03'ten 60 adet AM-001 çıkışı (rafta 40) (S-03) | Veritabanı reddetti: "Yetersiz stok: A-03 rafında 40 adet var, 60 adet istendi." Diğer raflar listelendi (A-03 40, B-02 1.000); stok değişmedi |
 | 15.12.2026 | ec3b228 | Aynı formda 10 adet; onay düğmesine çift tıklama (G-06, S-05) | Tek kayıt: Hareket No 13, "A-03 rafında şimdi 30 adet var." Geçmişte yalnız #13 var |
 | 15.12.2026 | ec3b228 | Yayından önce açılmış sekme | Yeni ekranlar yüklendi ama eski CSS bellekte kaldı; sayfa yenilenince düzeldi. 4. adımda modül yüklenemezse sayfanın bir kez kendiliğinden yenilenmesi eklendi |
+| 15.12.2026 | df28c3e | Ayşe: IP-001 raf transferi MRK / A-01 → A-04, 4 çuval (G-07) | "Taşındı · Hareket No 14 · A-01: 1.400 kg kaldı · A-04: 100 kg oldu." Hedef listesinde A-01 yoktu (S-08) |
+| 15.12.2026 | df28c3e | Ayşe: depo transferi MRK / A-01 → URT, 100 kg (G-08) | "Gönderildi · Transfer No 1 · 100 kg yolda (URT). A-01 rafında 1.300 kg kaldı." Hedef depo listesi: MAM, URT |
+| 15.12.2026 | df28c3e | Ayşe'nin URT yetkisi var; kendi gönderdiği transferi teslim alabilir mi? (İK-07, S-09) | Hayır: ana ekranda "teslim bekleyen" kartı yok; Gelen transferler ekranında transfer "Gönderdiğim" bölümünde, Teslim al düğmesi yok |
+| 15.12.2026 | df28c3e | Ayşe: kör sayım MRK / A-04, sayılan 95 kg (G-11, S-10) | Raf listesinde ve onayda sistem miktarı görünmedi. Kayıttan sonra: sistem 100, sayılan 95, fark −5 kg; "Depo sorumlusunun onayını bekliyor", stok değişmedi (Sayım No 1) |
+

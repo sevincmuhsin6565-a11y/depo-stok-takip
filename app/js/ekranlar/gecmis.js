@@ -2,19 +2,53 @@
 // filtrelenir. Hareketler silinmez; düzeltilen hareket "Düzeltildi" etiketi taşır (İK-11).
 // Ters kayıt düğmesi yalnız depo sorumlusunda görünür (G-14, S-11).
 
-import { vt, oku } from '../vt.js';
+import { vt, oku, yeniIslemKimligi } from '../vt.js';
 import { durum, sorumluMu } from '../durum.js';
-import { h, bosalt, yukleniyor, bosDurum, tarihSaatYaz, durumKutusu } from '../ui.js';
+import { h, bosalt, yukleniyor, bosDurum, tarihSaatYaz, durumKutusu, miktarYaz } from '../ui.js';
 import { TUR_ADI, NEDEN_ADI, hareketYonu, hareketMiktari } from '../etiketler.js';
 import { hataBilgisi } from '../mesajlar.js';
+import { islemPenceresi, gerekceAlani } from '../onay.js';
 
 const SINIR = 100;
 const ARALIKLAR = [['1', 'Bugün'], ['7', 'Son 7 gün'], ['30', 'Son 30 gün'], ['', 'Tümü']];
 const DUZELTILEBILIR = new Set(['giris', 'cikis', 'raf_transfer', 'transfer_teslim']);
 
-// Ters kayıt ekranı adım 5'te eklenir; o zamana kadar düğme gösterilmez
-let tersKayitAc = null;
-export function tersKayitBagla(fonksiyon) { tersKayitAc = fonksiyon; }
+// G-14 Ters kayıt: hatalı hareket silinmez; ters yönde yeni bir hareket yazılır (İK-11).
+// Teslim alınmış depo transferinde mal, transferin kaynak rafına döner (İK-09).
+async function tersKayitAc(x, yenile) {
+  const raf = (depo, kod) => (kod ? `${depo} / ${kod}` : null);
+  const hedef = raf(x.hedef_depo_kod, x.hedef_raf_kod);
+  let geriDonecek = raf(x.kaynak_depo_kod, x.kaynak_raf_kod);
+  if (x.tur === 'transfer_teslim' && x.transfer_id) {
+    const t = await oku(vt.from('v_transfer').select('kaynak_depo_kod, kaynak_raf_kod').eq('transfer_no', x.transfer_id).maybeSingle());
+    if (t) geriDonecek = raf(t.kaynak_depo_kod, t.kaynak_raf_kod);
+  }
+  const miktar = miktarYaz(x.miktar, x.temel_birim);
+  const etki = [hedef && `${hedef} rafından ${miktar} düşülür`, geriDonecek && `${geriDonecek} rafına ${miktar} geri eklenir`].filter(Boolean).join('; ');
+  const aciklama = gerekceAlani({ id: 'ters-aciklama', etiket: 'Neden düzeltiliyor?', ipucu: 'Ör. yanlış rafa girildi' });
+  const islemKimligi = yeniIslemKimligi();
+  const sonuc = await islemPenceresi({
+    baslik: 'Ters kayıt',
+    ozet: [
+      ['Düzeltilen', `${TUR_ADI[x.tur]} · #${x.hareket_no}`],
+      ['Ürün', `${x.urun_kod} · ${x.urun_ad}`],
+      ['Miktar', hareketMiktari(x)],
+      ['Etkisi', `${etki}.`],
+    ],
+    uyarilar: [h('p', { class: 'kucuk soluk' }, 'Hareket silinmez. Ters yönde yeni bir hareket yazılır; ikisi de geçmişte görünür.')],
+    ekAlanlar: [aciklama.alan],
+    hazirMi: aciklama.dolu,
+    onayMetni: 'Ters kaydı onayla',
+    rpc: 'ters_kayit',
+    parametreler: () => ({ p_islem_kimligi: islemKimligi, p_hareket_no: x.hareket_no, p_aciklama: aciklama.deger() }),
+    basari: (s) => ({
+      baslik: `Düzeltildi · Hareket No ${s.hareket_no}`,
+      metin: `#${s.duzeltilen_hareket_no} ters kayıtla düzeltildi: ${[s.cikan_raf && `${s.cikan_raf} rafından ${miktarYaz(s.miktar, s.birim)} düşüldü`, s.giren_raf && `${s.giren_raf} rafına ${miktarYaz(s.miktar, s.birim)} eklendi`].filter(Boolean).join(', ')}.`,
+    }),
+    yeniMetni: 'Geçmişe dön',
+  });
+  if (sonuc) yenile();
+}
 
 function secim(id, etiket, secenekler, deger) {
   const s = h('select', { class: 'secim', id },
@@ -68,7 +102,7 @@ export default async function gecmisEkrani(alan, { sorgu }) {
   }
 
   function satirCiz(x) {
-    const duzeltilebilir = sorumluMu() && tersKayitAc && DUZELTILEBILIR.has(x.tur) && !x.ters_kaydi_var && x.neden !== 'acilis';
+    const duzeltilebilir = sorumluMu() && DUZELTILEBILIR.has(x.tur) && !x.ters_kaydi_var && x.neden !== 'acilis';
     const ek = [NEDEN_ADI[x.neden], x.belge_no && `Belge ${x.belge_no}`, x.aciklama].filter(Boolean).join(' · ');
     return h('li', { dataset: { hareket: x.hareket_no } },
       h('div', { class: 'satir-ayrik' },
@@ -81,7 +115,7 @@ export default async function gecmisEkrani(alan, { sorgu }) {
         h('p', { class: 'cok-kucuk soluk' }, x.kullanici,
           x.ters_kaydi_var && ' · ', x.ters_kaydi_var && h('span', { class: 'rozet hata' }, 'Düzeltildi'),
           x.ters_kayit_hareket_id && ' · ', x.ters_kayit_hareket_id && h('span', { class: 'rozet' }, `#${x.ters_kayit_hareket_id} için`)),
-        duzeltilebilir && h('button', { class: 'dugme metin', type: 'button', onclick: () => tersKayitAc(x, yukle) }, 'Ters kayıt')));
+        duzeltilebilir && h('button', { class: 'dugme metin', type: 'button', dataset: { tersKayit: x.hareket_no }, onclick: () => tersKayitAc(x, yukle).catch((e) => console.error(e)) }, 'Ters kayıt')));
   }
 
   for (const s of [urunSec, depoSec, turSec, kisiSec, aralikSec]) s.addEventListener('change', yukle);

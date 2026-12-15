@@ -91,7 +91,8 @@ export function islemPenceresi(p) {
         const sonuc = await islemCagir(p.rpc, parametreler);
         basariCiz(sonuc);
       } catch (hata) {
-        if (hata.baglanti) belirsizCiz(parametreler);
+        if (hata.baglanti && parametreler.p_islem_kimligi) belirsizCiz(parametreler);
+        else if (hata.baglanti) tekrarGuvenliCiz();
         else hataCiz(hata);
       }
     }
@@ -163,6 +164,18 @@ export function islemPenceresi(p) {
           h('button', { class: 'dugme ikincil tam', type: 'button', onclick: kapat }, 'Vazgeç')));
     }
 
+    // Yönetim işlemleri (ürün, raf, kritik seviye, kullanıcı, demo verisi) işlem kimliği
+    // taşımaz; aynı istek tekrar gönderilince aynı son durumu üretir. Bağlantı koparsa
+    // sorgulamaya gerek yoktur, tekrar göndermek güvenlidir.
+    function tekrarGuvenliCiz() {
+      durum = 'hata';
+      cerceve(
+        durumKutusu('belirsiz', 'Bağlantı kesildi', 'İşlem kaydedilmiş olabilir. Bu işlem tekrar gönderildiğinde aynı sonucu verir; bağlantı gelince tekrar gönderin.'),
+        h('div', { class: 'yigin' },
+          h('button', { class: 'dugme tam buyuk', type: 'button', id: 'tekrar-gonder', onclick: () => { durum = 'onay'; kaydet(); } }, 'Tekrar gönder'),
+          h('button', { class: 'dugme ikincil tam', type: 'button', onclick: kapat }, 'Kapat')));
+    }
+
     document.addEventListener('keydown', tus);
     // Pencere açıkken sayfa değişirse (geri tuşu gibi) pencere kapanır; karartı ekranda kalmaz
     window.addEventListener('hashchange', kapat);
@@ -178,4 +191,15 @@ export function digerRaflar(satirlar, birim) {
   return [h('div', { class: 'kart' },
     h('p', { class: 'kalin' }, 'Bu depoda ürünün bulunduğu raflar'),
     h('ul', { class: 'liste' }, satirlar.map((r) => h('li', { class: 'satir-ayrik' }, h('span', null, `Raf ${r.raf_kod}`), h('span', { class: 'kalin sayi' }, miktarYaz(r.miktar, birim))))))];
+}
+
+// Gerekçe veya açıklama alanı (İK-14): onay penceresinin ekAlanlar'ına konur.
+// zorunluysa en az 3 karakter yazılmadan onay düğmesi açılmaz (veritabanı da aynı kuralı uygular).
+export function gerekceAlani({ id, etiket, zorunlu = true, ipucu = '' }) {
+  const girdi = h('textarea', { class: 'metin-alani', id, rows: '2', maxlength: '300', required: zorunlu, placeholder: ipucu });
+  const alan = h('div', { class: 'alan' },
+    h('label', { for: id }, etiket, ' ', zorunlu ? h('span', { class: 'zorunlu-isareti', 'aria-hidden': 'true' }, '*') : h('span', { class: 'soluk kucuk' }, '(isteğe bağlı)')),
+    girdi,
+    zorunlu && h('p', { class: 'yardim' }, 'En az 3 karakter.'));
+  return { alan, girdi, deger: () => girdi.value.trim(), dolu: () => girdi.value.trim().length >= 3 };
 }

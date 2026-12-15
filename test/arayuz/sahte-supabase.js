@@ -16,7 +16,10 @@
 
   // ---------------- Veri ----------------
   const D = {};
-  function veriKur() {
+  // Ana veri (depo, raf, ürün, kullanıcı, yetki) bir kez kurulur; demo sıfırlama
+  // gerçek veritabanındaki gibi yalnız işlem verisini yeniler (02_kurallar.sql, ic.demo_yukle).
+  function veriKur() { anaVeriKur(); islemVerisiKur(); }
+  function anaVeriKur() {
     D.depo = [
       { id: 'd-MRK', kod: 'MRK', ad: 'Merkez Hammadde Deposu', aktif: true },
       { id: 'd-URT', kod: 'URT', ad: 'Üretim Ara Deposu', aktif: true },
@@ -41,6 +44,10 @@
       { id: 'k-mehmet', ad_soyad: 'Mehmet Yıldız', rol: 'personel', aktif: true, email: 'mamul@example.com' },
     ];
     D.depo_yetki = [['k-ayse', 'd-MRK'], ['k-ayse', 'd-URT'], ['k-mehmet', 'd-URT'], ['k-mehmet', 'd-MAM']].map(([kullanici_id, depo_id]) => ({ kullanici_id, depo_id }));
+  }
+  function islemVerisiKur() {
+    D.urun.forEach((u) => { u.aktif = u.kod !== 'BR-002'; });
+    D.raf.forEach((r) => { r.aktif = true; });
     D.kritik_seviye = [['IP-001', 'MRK', 500], ['IP-001', 'URT', 100], ['BY-001', 'MRK', 100], ['BY-001', 'URT', 80], ['AM-001', 'MRK', 200], ['HV-001', 'MAM', 300], ['HV-002', 'MAM', 200], ['BR-001', 'MAM', 60]]
       .map(([u, d, esik]) => ({ urun_id: `u-${u}`, depo_id: `d-${d}`, esik }));
     D.stok = []; D.hareket = []; D.transfer = []; D.sayim = []; D.islem_kaydi = [];
@@ -369,6 +376,7 @@
       const paket = bos(p.p_paket_birimi);
       if ((paket == null) !== (p.p_paket_carpani == null) || (p.p_paket_carpani != null && p.p_paket_carpani <= 0)) throw new Red("Paket birimi ve çarpanı birlikte girilmeli; çarpan 0'dan büyük olmalı.", 'IK-05');
       const var_ = D.urun.find((u) => u.kod === kod);
+      if (var_ && var_.temel_birim !== p.p_temel_birim && D.hareket.some((x) => x.urun_id === var_.id)) throw new Red('Hareketi olan ürünün temel birimi değiştirilemez.', 'IK-05');
       if (var_) { Object.assign(var_, { ad: p.p_ad.trim(), temel_birim: p.p_temel_birim, paket_birimi: paket, paket_carpani: p.p_paket_carpani }); return { urun_id: var_.id, kod, yeni: false }; }
       const u = { id: `u-${kod}`, kod, ad: p.p_ad.trim(), temel_birim: p.p_temel_birim, paket_birimi: paket, paket_carpani: p.p_paket_carpani, aktif: true };
       D.urun.push(u); return { urun_id: u.id, kod, yeni: true };
@@ -404,7 +412,7 @@
       D.depo_yetki = D.depo_yetki.filter((y) => y.kullanici_id !== hedef.id).concat(D.depo.filter((d) => p_depo_kodlari.includes(d.kod)).map((d) => ({ kullanici_id: hedef.id, depo_id: d.id })));
       return { kullanici_id: hedef.id, rol: p_rol, aktif: !!p_aktif, depolar: p_depo_kodlari };
     },
-    demo_verisi_yukle() { dogrula(true); const kullanicilar = D.kullanici; veriKur(); D.kullanici = kullanicilar; return { acilis_hareketi: 12 }; },
+    demo_verisi_yukle() { dogrula(true); islemVerisiKur(); return { acilis_hareketi: D.hareket.length }; },
   };
   function stokHareketi(tur, p) {
     const k = dogrula(); const o = onceki(p.p_islem_kimligi, k); if (o) return o;

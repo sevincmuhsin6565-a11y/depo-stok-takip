@@ -78,3 +78,20 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   Ayrıca güvenlik politikası (CSP), test aracının sayfada kod değerlendirmesini de engelledi; test, beklemeyi sayfa dışından yapacak biçimde değiştirildi. Bu, CSP'nin istenen şekilde çalıştığını gösteriyor.
   Canlı doğrulama (sürüm ec3b228, Ayşe hesabı): A-03'te 40 adet varken 60 adet çıkış denendi; gerçek veritabanı reddetti ve mesaj ekranda aynen göründü (S-03). 10 adetlik çıkışta onay düğmesine çift tıklandı; tek hareket kaydedildi (#13, S-05). Yayından önce açık kalmış sekmede eski CSS'in bellekte kaldığı görüldü; yenileyince düzeldi.
 - **Öğrenci notu:** _(doldur)_
+
+## 8. Transfer, sayım, sorumlu paneli ve yönetim (15 Aralık 2026)
+
+- **Araç ve amaç:** Claude (Opus 5.5). Şartname 7.4'ün kalan adımları: işlemler (transfer, teslim alma, sayım), rol ekranları (sorumlu paneli, yönetim) ve istisnalar (ters kayıt, transfer iptali, stoğu eksiye düşürecek sayım farkı).
+- **Prompt (özet):** "Transfer, teslim alma ve sayım ekranlarını; sorumlu panelini ve yönetim ekranını yaz. Görevler ayrılığı (gönderen teslim alamaz) ve kör sayım ekranda da görünsün. Her ekranı sahte veri katmanıyla test et, ekran görüntülerine bak."
+- **AI çıktısı:** Beş yeni ekran (E-05, E-06, E-07, E-09, E-10) ve hareket geçmişinde gerekçeli ters kayıt. Gerekçe isteyen her işlemde (ret, iptal, ters kayıt) gerekçe yazılmadan onay düğmesi kapalı. Yönetim işlemleri işlem kimliği taşımadığı için bağlantı kopunca "tekrar göndermek güvenli" yolu eklendi. 60 yeni arayüz testi; toplam 112.
+- **Ekibin kararı:** Kabul. Öğrenci genel onay verdi; şu iki tasarım tercihi öğrencinin son kontrolüne bırakıldı: (1) kör sayım: sayım girilirken sistemdeki miktar gösterilmez; (2) ana ekrandaki "teslim bekleyen transfer" kartı seçili depodan bağımsız olarak kullanıcının bütün depolarını sayar (Mehmet MAM'ı seçmişken URT'ye gelen transferi kaçırmasın).
+- **Doğrulama ve bulunan sorunlar:** Yerelde önce 80/80 (4. adım), sonra 112/112 test. Ekran görüntüleri ve kod incelemesi şu hataları yakaladı, hepsi düzeltildi:
+  1. Kullanıcı düzenleme formunda ekranda "false" yazısı çıkıyordu: koşullu bir öğe, tarayıcının `append` metoduyla doğrudan eklenince metne dönüşüyor. Aynı risk onay penceresinde de vardı; ikisi de koşullu öğeleri atlayan yardımcıya çevrildi.
+  2. Gelen transferler ekranında, hiç gönderim yokken ekrana "0" yazılabiliyordu (sayı döndüren koşul); kod incelemesinde fark edildi.
+  3. Uyarı satırındaki simge küçülüyordu; birim seçicide "çuval (25 kg)" kesiliyordu; ters kayıt satırında yön "— → MAM / M-01" diye yazılıyordu.
+  4. Sahte veri katmanı, demo sıfırlamada kullanıcı yetkilerini de sıfırlıyordu; gerçek veritabanı kullanıcılara dokunmuyor. Sahte katman gerçeğe uyduruldu, test de bunu denetliyor.
+  5. İki test yanlıştı ve uygulama doğruydu: biri 2 koli için 24 adet bekliyordu (doğrusu 48), diğeri raf listesinde ilk deponun MRK olduğunu varsayıyordu (alfabetik ilk depo MAM).
+  Canlıda görülen bir sorun da düzeltildi: yayından önce açık kalmış sekmede yeni ekranlar yükleniyor ama eski CSS bellekte kalıyordu. Ekran dosyası yüklenemezse sayfa artık bir kez kendiliğinden yenileniyor.
+  Canlı doğrulama, 4. adım (sürüm df28c3e, Ayşe hesabı): raf transferi (4 çuval = 100 kg), MRK'den URT'ye depo transferi ve kör sayım gerçek veritabanında beklenen sonuçları verdi. Ayşe'nin URT yetkisi olduğu hâlde kendi gönderdiği transferi teslim alma yolu ekranda hiç çıkmadı. 5. adım: _(push sonrası eklenecek)_
+- **Öğrenci notu:** _(doldur)_
+

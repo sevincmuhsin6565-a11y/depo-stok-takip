@@ -105,7 +105,7 @@ export default async function hareketEkrani(alan, { eslesme, sorgu }) {
     if (benim !== rafSirasi) return;
     raflar = liste;
     bosalt(rafSec).append(h('option', { value: '' }, raflar.length ? 'Raf seçin' : 'Uygun raf yok'),
-      ...raflar.map((r) => h('option', { value: r.id }, `${r.kod} · ${r.miktar ? miktarYaz(r.miktar, urun.temel_birim) : 'boş'}`)));
+      ...raflar.map((r) => h('option', { value: r.id }, `${r.kod} · ${miktarYaz(r.miktar || 0, urun.temel_birim)}`)));
     rafSec.disabled = !raflar.length;
     if (raflar.some((r) => r.id === oncekiSecim)) rafSec.value = oncekiSecim;
     else if (raflar.length === 1) rafSec.value = raflar[0].id;

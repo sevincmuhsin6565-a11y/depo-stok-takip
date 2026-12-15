@@ -112,7 +112,7 @@ export default async function transferEkrani(alan, { sorgu }) {
       const kaynak = seciliKaynak();
       const liste = kaynak ? hedefRaflar.filter((r) => r.id !== kaynak.id) : [];
       hedefSec.append(h('option', { value: '' }, kaynak ? 'Hedef raf seçin' : 'Önce kaynak rafı seçin'),
-        ...liste.map((r) => h('option', { value: r.id }, `${r.kod} · ${r.miktar ? miktarYaz(r.miktar, urun.temel_birim) : 'boş'}`)));
+        ...liste.map((r) => h('option', { value: r.id }, `${r.kod} · ${miktarYaz(r.miktar || 0, urun.temel_birim)}`)));
       hedefSec.disabled = !liste.length;
     }
     if ([...hedefSec.options].some((o) => o.value && o.value === onceki)) hedefSec.value = onceki;

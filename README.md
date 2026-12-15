@@ -4,7 +4,7 @@ CENG 409 Sistem Analizi ve Tasarımı · 2026–2027 Güz dönem projesi · Pamu
 
 Örnek vaka: Denizli'de havlu ve bornoz üreten bir tekstil işletmesinin hammadde ve mamul depoları. Depo personeli ürünü kodu veya adıyla bulur; telefondan stok girişi, çıkışı, depolar ve raflar arası transfer, sayım ve stok sorgulama yapar. Depo sorumlusu hareketleri, kritik stokları ve sayım farklarını izler.
 
-> Durum: geliştirme sürüyor. Bu dosya her adımda güncellenir.
+> Durum: uygulamanın bütün ekranları yayında. Test ve rapor aşaması sürüyor.
 
 ## Bağlantılar
 
@@ -15,12 +15,31 @@ CENG 409 Sistem Analizi ve Tasarımı · 2026–2027 Güz dönem projesi · Pamu
 
 ## Test hesapları
 
-Yalnızca sentetik demo verisiyle çalışan hesaplardır; gerçek kişisel veri içermez.
+Yalnızca sentetik demo verisiyle çalışan hesaplardır; gerçek kişisel veri içermez. Şifreler GitHub'a yazılmaz; proje raporunun kapağında verilir.
 
-| Rol | E-posta | Şifre |
-| --- | --- | --- |
-| Depo personeli | _(eklenecek)_ | _(eklenecek)_ |
-| Depo sorumlusu | _(eklenecek)_ | _(eklenecek)_ |
+| Rol | Kişi (kurgusal) | E-posta | Depolar |
+| --- | --- | --- | --- |
+| Depo sorumlusu | Selin Aydın | `sorumlu@example.com` | Tümü |
+| Depo personeli | Ayşe Kaya | `hammadde@example.com` | MRK, URT |
+| Depo personeli | Mehmet Yıldız | `mamul@example.com` | URT, MAM |
+
+Canlı demodan önce sorumlu hesabıyla **Panel > Yönetim > Demo verisi** bölümünden veriler açılış durumuna döndürülür.
+
+## Ekranlar
+
+| No | Ekran | Kim | Ne yapılır |
+| --- | --- | --- | --- |
+| E-01 | Giriş | Herkes | E-posta ve şifreyle giriş; pasif hesap giremez |
+| E-02 | Ana ekran | Herkes | Depo seçimi, kritik stok uyarısı, teslim bekleyen transferler, işlem düğmeleri |
+| E-03 | Ürün arama ve ürün kartı | Herkes | Kod veya adla arama; depo ve raf bazında stok, yoldaki miktar, son hareketler |
+| E-04 | Stok giriş ve çıkışı | Herkes | Birim dönüşümü, nedene göre zorunlu belge ve açıklama |
+| E-05 | Transfer | Herkes | Aynı depoda raftan rafa ya da başka depoya gönderim |
+| E-06 | Gelen transferler | Hedef depo kullanıcısı | Yoldaki malı hedef rafa teslim alma; gönderen teslim alamaz |
+| E-07 | Sayım | Herkes | Kör sayım: sistemdeki miktar kayıttan sonra gösterilir |
+| E-08 | Hareket geçmişi | Herkes | Filtreler; sorumluda gerekçeli ters kayıt |
+| E-09 | Sorumlu paneli | Sorumlu | Kritik stoklar, sayım onayı veya reddi, yoldaki transferi iptal, son hareketler |
+| E-10 | Yönetim | Sorumlu | Ürün kartları, raf durumu, kritik seviyeler, kullanıcı yetkileri, demo verisi |
+| E-11 | Onay ve sonuç penceresi | Herkes | Her stok işleminden önce özet; bağlantı koparsa çift kayıt olmadan sonuç kontrolü |
 
 ## Kullanılan teknoloji
 
@@ -69,7 +88,7 @@ GitHub'a yapılan her gönderimden sonra Vercel siteyi yeniden derler ve yayınl
 python3 test/arayuz/arayuz_testi.py --ekran-goruntusu /tmp/ekranlar
 ```
 
-Testler uygulamayı Chrome'da 360 px genişlikte açar. Supabase'in yerine bellekte çalışan sahte bir veri katmanı (`test/arayuz/sahte-supabase.js`) kullanılır. Yerel sunucu, `vercel.json`'daki güvenlik başlıklarını aynen gönderir. Python Playwright ve Chrome gerekir.
+Testler uygulamayı Chrome'da 360 px genişlikte açar ve 112 kontrol yapar (giriş, arama, stok işlemleri, transfer, sayım, sorumlu paneli, yönetim). Supabase'in yerine bellekte çalışan sahte bir veri katmanı (`test/arayuz/sahte-supabase.js`) kullanılır. Yerel sunucu, `vercel.json`'daki güvenlik başlıklarını aynen gönderir. Python Playwright ve Chrome gerekir. Canlı uygulamada yapılan kontroller: [docs/testler/canli-kontroller.md](docs/testler/canli-kontroller.md).
 
 ## Güvenlik notu
 

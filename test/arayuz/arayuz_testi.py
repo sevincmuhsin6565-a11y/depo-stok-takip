@@ -418,8 +418,8 @@ def adim4(tarayici):
     s.click('button[data-teslim="1"]')
     s.wait_for_selector('#hedef-raf-1')
     raflar = secenekler(s, '#hedef-raf-1')
-    kontrol('A4-14', 'Teslimde yalnız hedef deponun (URT) rafları listelenir', raflar[1:] == ['H-01 · 200 kg var', 'H-02 · boş', 'H-03 · boş', 'H-04 · boş'], raflar)
-    s.select_option('#hedef-raf-1', label='H-01 · 200 kg var')
+    kontrol('A4-14', 'Teslimde yalnız hedef deponun (URT) rafları listelenir', raflar[1:] == ['H-01 · 200 kg', 'H-02 · 0 kg', 'H-03 · 0 kg', 'H-04 · 0 kg'], raflar)
+    s.select_option('#hedef-raf-1', label='H-01 · 200 kg')
     s.click('text=Teslim almayı onayla')
     s.click('#onayla')
     s.wait_for_selector('text=Teslim alındı · Hareket No')
@@ -443,7 +443,7 @@ def adim4(tarayici):
     goruntu(s, '19-geciken-transfer')
     s.click('button[data-teslim="2"]')
     s.wait_for_selector('#hedef-raf-2')
-    s.select_option('#hedef-raf-2', label='H-03 · boş')
+    s.select_option('#hedef-raf-2', label='H-03 · 0 kg')
     s.click('text=Teslim almayı onayla')
     s.wait_for_selector('#onayla')
     # Bu sırada Selin başka bir cihazdan teslim alıyor
@@ -503,6 +503,247 @@ def adim4(tarayici):
     s.context.close()
 
 
+def bolum_ac(s, ad):
+    s.click(f'#yonetim-{ad} > summary')
+    s.wait_for_selector(f'#yonetim-{ad} .bolum-govdesi > :not(.yukleniyor)')
+
+
+def stok(s, urun, raf):
+    return s.evaluate(f"(SAHTE.veri.stok.find(x => x.urun_id === 'u-{urun}' && x.raf_id === 'r-{raf}') || {{ miktar: 0 }}).miktar")
+
+
+def adim5(tarayici):
+    print('Adım 5 · Sorumlu paneli, ters kayıt ve yönetim')
+    hatalar = []
+    s = yeni_sayfa(tarayici, hatalar)
+
+    # --- Personel sorumlu ekranlarına giremez (S-11)
+    giris(s, 'hammadde@example.com')
+    s.wait_for_selector('text=Merhaba, Ayşe')
+    s.goto(f'http://127.0.0.1:{PORT}/#/panel')
+    s.wait_for_selector('text=Sayfa bulunamadı')
+    s.goto(f'http://127.0.0.1:{PORT}/#/yonetim')
+    s.wait_for_selector('text=Sayfa bulunamadı')
+    kontrol('A5-01', 'Personel panel ve yönetim adresine yazarak da giremez (S-11)', True)
+
+    # --- Panel verisi: iki bekleyen sayım ve 30 saattir yolda bir transfer (Ayşe'nin işlemleri)
+    oturum_degistir(s, 'sorumlu@example.com')
+    s.wait_for_selector('text=Merhaba, Selin')
+    s.evaluate("""() => {
+      const D = SAHTE.veri, once = (saat) => new Date(Date.now() - saat * 36e5).toISOString();
+      const sayim = (urun, raf, sistem, sayilan) => D.sayim.push({ id: ++D.sayac.sayim, islem_kimligi: crypto.randomUUID(), urun_id: urun, raf_id: raf,
+        sistem_miktari: sistem, sayilan_miktar: sayilan, sayan_id: 'k-ayse', sayim_zamani: once(1), durum: 'bekliyor', karar_veren_id: null, karar_zamani: null, gerekce: null });
+      sayim('u-IP-001', 'r-MRK-A-01', 1500, 1490);
+      sayim('u-AM-001', 'r-MRK-A-03', 40, 45);
+      D.stok.find(x => x.urun_id === 'u-BY-001' && x.raf_id === 'r-MRK-B-01').miktar = 360;
+      D.transfer.push({ id: ++D.sayac.transfer, islem_kimligi: crypto.randomUUID(), urun_id: 'u-BY-001', kaynak_raf_id: 'r-MRK-B-01', hedef_depo_id: 'd-URT',
+        miktar: 40, durum: 'yolda', gonderen_id: 'k-ayse', gonderim_zamani: once(30), hedef_raf_id: null, teslim_alan_id: null, teslim_zamani: null,
+        iptal_eden_id: null, iptal_zamani: null, iptal_gerekcesi: null });
+    }""")
+    s.goto(f'http://127.0.0.1:{PORT}/#/panel')
+    s.wait_for_selector('.panel-ozet')
+    ozet = s.inner_text('.panel-ozet')
+    kontrol('A5-02', 'Panel özeti: 1 kritik stok, 2 bekleyen sayım, 1 yoldaki transfer (24 saati geçti) (E-09)',
+            s.get_attribute('.ozet-kutusu >> nth=0', 'aria-label') == 'Kritik stok: 1' and s.get_attribute('.ozet-kutusu >> nth=1', 'aria-label') == 'Bekleyen sayım: 2'
+            and s.get_attribute('.ozet-kutusu >> nth=2', 'aria-label') == 'Yoldaki transfer: 1' and '1 tanesi 24 saati geçti' in ozet, ozet.replace('\n', ' | '))
+    kritik = s.inner_text('#bolum-kritik')
+    kontrol('A5-03', 'Kritik stok satırı yoldaki miktarı da gösterir ve ürün kartına götürür (G-10)',
+            'URT: 60 kg / eşik 80 kg' in kritik and 'Yolda gelen 40 kg' in kritik and s.locator('#bolum-kritik a[href="#/urun/BY-001"]').count() == 1, kritik[:200])
+    goruntu(s, '23-sorumlu-paneli')
+
+    # Sayım onayı: fark sayım anındaki kayda göre uygulanır (İK-10)
+    s.click('button[data-sayim-onay="1"]')
+    s.wait_for_selector('#onayla')
+    pencere = s.inner_text('[role=dialog]')
+    kontrol('A5-04', 'Onay penceresi raftaki miktarın nasıl değişeceğini gösterir: 1.500 → 1.490 kg', '1.500 kg → 1.490 kg' in pencere and '−10 kg' in pencere, pencere[:240])
+    goruntu(s, '24-sayim-onayi')
+    s.click('#onayla')
+    s.wait_for_selector('text=Onaylandı · Hareket No')
+    kontrol('A5-05', 'Onaylanan fark stoğa uygulanır: A-01 → 1.490 kg (G-12)', s.is_visible('text=A-01 rafında şimdi 1.490 kg var.') and stok(s, 'IP-001', 'MRK-A-01') == 1490)
+    s.click('text=Panele dön')
+    s.wait_for_selector('button[data-sayim-ret="2"]')
+
+    s.click('button[data-sayim-ret="2"]')
+    s.wait_for_selector('#ret-gerekce')
+    kapali = s.is_disabled('#onayla')
+    s.fill('#ret-gerekce', 'Raf karışık, yeniden sayılsın')
+    kontrol('A5-06', 'Ret gerekçesi yazılmadan Reddet düğmesi kapalı (İK-14)', kapali and s.is_enabled('#onayla'))
+    s.click('#onayla')
+    s.wait_for_selector('text=Reddedildi · Sayım No 2')
+    kontrol('A5-07', 'Reddedilen sayımda stok değişmez: A-03 40 adet (G-12)', stok(s, 'AM-001', 'MRK-A-03') == 40)
+    s.click('text=Panele dön')
+    s.wait_for_selector('text=Onay bekleyen sayım yok.')
+
+    # Sayımdan sonra çıkış yapıldıysa fark stoğu eksiye düşürür (S-10)
+    s.evaluate("""() => {
+      const D = SAHTE.veri;
+      D.sayim.push({ id: ++D.sayac.sayim, islem_kimligi: crypto.randomUUID(), urun_id: 'u-AM-001', raf_id: 'r-MRK-A-03', sistem_miktari: 40, sayilan_miktar: 0,
+        sayan_id: 'k-ayse', sayim_zamani: new Date().toISOString(), durum: 'bekliyor', karar_veren_id: null, karar_zamani: null, gerekce: null });
+      D.stok.find(x => x.urun_id === 'u-AM-001' && x.raf_id === 'r-MRK-A-03').miktar = 30;
+    }""")
+    s.goto(f'http://127.0.0.1:{PORT}/#/')
+    s.goto(f'http://127.0.0.1:{PORT}/#/panel')
+    s.click('button[data-sayim-onay="3"]')
+    s.wait_for_selector('#onayla')
+    kontrol('A5-08', 'Fark stoğu eksiye düşürecekse onay penceresi önceden uyarır', s.is_visible('text=Fark uygulanamayabilir'))
+    s.click('#onayla')
+    s.wait_for_selector('text=Fark uygulanamıyor')
+    kontrol('A5-09', 'Veritabanı eksiye düşüren onayı reddeder, yeniden sayım önerir (S-10)', s.is_visible('text=Sayımı reddedip yeniden saydırın.') and stok(s, 'AM-001', 'MRK-A-03') == 30)
+    goruntu(s, '25-sayim-eksiye-dusurur')
+    s.click('#duzelt')
+
+    # Transfer iptali: gerekçe zorunlu, mal kaynak rafa döner (İK-08, İK-09)
+    s.wait_for_selector('button[data-iptal="1"]')
+    s.click('button[data-iptal="1"]')
+    s.wait_for_selector('#iptal-gerekce')
+    kapali = s.is_disabled('#onayla')
+    s.fill('#iptal-gerekce', 'URT teslim almadı, mal rafta bulundu')
+    s.click('#onayla')
+    s.wait_for_selector('text=İptal edildi · Transfer No 1')
+    kontrol('A5-10', 'Transfer iptali gerekçesiz yapılamaz; iptalde mal kaynak rafa döner: B-01 → 400 kg', kapali and s.is_visible('text=40 kg B-01 rafına geri döndü; rafta şimdi 400 kg var.') and stok(s, 'BY-001', 'MRK-B-01') == 400)
+    s.click('text=Panele dön')
+    s.wait_for_selector('text=Yolda transfer yok.')
+    kontrol('A5-11', 'İptal edilen transfer panelden düşer', s.get_attribute('.ozet-kutusu >> nth=2', 'aria-label') == 'Yoldaki transfer: 0')
+
+    # --- Ters kayıt (G-14, İK-11)
+    hno = s.evaluate("""async () => {
+      const r = await supabase.createClient().rpc('stok_cikis', { p_islem_kimligi: crypto.randomUUID(), p_urun_id: 'u-HV-001', p_raf_id: 'r-MAM-M-01',
+        p_miktar: 2, p_birim: 'koli', p_neden: 'sevkiyat', p_belge_no: 'SV-77', p_aciklama: null });
+      return r.data.hareket_no;
+    }""")
+    s.goto(f'http://127.0.0.1:{PORT}/#/gecmis?urun=HV-001')
+    s.wait_for_selector(f'[data-hareket="{hno}"]')
+    kontrol('A5-12', 'Sorumluda ters kayıt düğmesi var; açılış hareketlerinde yok', s.locator(f'button[data-ters-kayit="{hno}"]').count() == 1 and s.locator('button[data-ters-kayit]').count() == 1)
+    s.click(f'button[data-ters-kayit="{hno}"]')
+    s.wait_for_selector('#ters-aciklama')
+    pencere = s.inner_text('[role=dialog]')
+    kontrol('A5-13', 'Ters kayıt penceresi etkisini yazar, açıklama olmadan onaylanmaz (İK-14)', 'MAM / M-01 rafına 48 adet geri eklenir' in pencere and s.is_disabled('#onayla'), pencere[:240])
+    s.fill('#ters-aciklama', 'Sevkiyat iptal oldu, koliler rafta')
+    goruntu(s, '26-ters-kayit')
+    s.click('#onayla')
+    s.wait_for_selector('text=Düzeltildi · Hareket No')
+    kontrol('A5-14', f'Ters kayıt yeni hareket yazar, stok geri gelir: M-01 → 480 adet', s.is_visible(f'text=#{hno} ters kayıtla düzeltildi: M-01 rafına 48 adet eklendi.') and stok(s, 'HV-001', 'MAM-M-01') == 480)
+    s.click('text=Geçmişe dön')
+    s.wait_for_selector(f'[data-hareket="{hno}"] >> text=Düzeltildi')
+    kontrol('A5-15', 'Düzeltilen hareket silinmez, "Düzeltildi" etiketi taşır; ikinci ters kayıt düğmesi yok (İK-11)',
+            s.locator(f'button[data-ters-kayit="{hno}"]').count() == 0 and s.is_visible(f'text=#{hno} için'))
+    goruntu(s, '27-duzeltildi')
+
+    # --- Yönetim: ürünler (G-15, S-13)
+    s.goto(f'http://127.0.0.1:{PORT}/#/yonetim')
+    s.wait_for_selector('#yonetim-urunler')
+    bolum_ac(s, 'urunler')
+    kontrol('A5-16', 'Stoğu olan ürünün "Pasife al" düğmesi kapalı ve nedeni yazılı (S-13)',
+            s.is_disabled('button[data-urun-durum="HV-001"]') and s.is_visible('[data-urun="HV-001"] >> text=Stoğu var') and s.is_enabled('button[data-urun-durum="BR-002"]'))
+    s.click('#yeni-urun')
+    s.fill('#u-kod', 'hv3')
+    s.fill('#u-ad', 'Havlu 30×50, gri')
+    kapali = s.is_disabled('#urun-kaydet') and s.is_visible('text=kodu AA-000 biçiminde yazın')
+    s.fill('#u-kod', 'hv-003')
+    s.fill('#u-paket', 'koli')
+    kapali2 = s.is_disabled('#urun-kaydet')
+    s.fill('#u-carpan', '6')
+    kontrol('A5-17', 'Ürün formu kodu AA-000 biçiminde ve paket birimini çarpanıyla birlikte ister (G-15, İK-05)', kapali and kapali2 and s.is_enabled('#urun-kaydet'))
+    goruntu(s, '28-yeni-urun')
+    s.click('#urun-kaydet')
+    s.wait_for_selector('#onayla')
+    s.click('#onayla')
+    s.wait_for_selector('text=Ürün eklendi · HV-003')
+    s.click('text=Tamam')
+    s.wait_for_selector('[data-urun="HV-003"]')
+    kontrol('A5-18', 'Yeni ürün listeye eklenir; stoğu olmadığı için pasife alınabilir', s.is_enabled('button[data-urun-durum="HV-003"]'))
+    s.click('button[data-duzenle="HV-001"]')
+    s.select_option('#u-temel', 'kg')
+    s.click('#urun-kaydet')
+    s.wait_for_selector('#onayla')
+    s.click('#onayla')
+    s.wait_for_selector('text=Hareketi olan ürünün temel birimi değiştirilemez.')
+    kontrol('A5-19', 'Hareketi olan ürünün temel birimi değiştirilemez; form açık kalır (İK-05)', True)
+    s.click('#duzelt')
+    kontrol('A5-20', 'Reddedilen kayıttan sonra form düzeltilmek üzere açık kalır', s.is_visible('#urun-formu'))
+    s.click('button[data-urun-durum="HV-003"]')
+    s.click('#onayla')
+    s.wait_for_selector('text=HV-003 pasife alındı')
+    s.click('text=Tamam')
+    s.wait_for_selector('[data-urun="HV-003"] >> .rozet.pasif')
+    kontrol('A5-21', 'Ürün pasife alınır ve "Pasif" etiketi görünür (S-13)', True)
+
+    # Raflar
+    bolum_ac(s, 'raflar')
+    s.select_option('#raf-depo', label='MRK · Merkez Hammadde Deposu')
+    s.wait_for_selector('button[data-raf-durum="A-05"]')
+    kontrol('A5-22', 'Stoklu raf pasife alınamaz; boş raf alınabilir (S-13)', s.is_disabled('button[data-raf-durum="A-01"]') and s.is_enabled('button[data-raf-durum="A-05"]'))
+    s.click('button[data-raf-durum="A-05"]')
+    s.click('#onayla')
+    s.wait_for_selector('text=A-05 rafı pasife alındı')
+    s.click('text=Tamam')
+    s.wait_for_selector('[data-raf="A-05"] >> .rozet.pasif')
+
+    # Kritik seviye; bağlantı koparsa tekrar göndermek güvenli
+    bolum_ac(s, 'kritik')
+    s.select_option('#kritik-urun', label='HV-001 · Havlu 50×90, beyaz')
+    s.wait_for_selector('#esik-MAM')
+    s.fill('#esik-MAM', '-5')
+    gecersiz = s.is_disabled('button[data-esik-kaydet="MAM"]') and s.is_visible('text=Eşik 0 veya daha büyük bir sayı olmalı.')
+    s.fill('#esik-MAM', '600')
+    s.click('button[data-esik-kaydet="MAM"]')
+    s.wait_for_selector('#onayla')
+    s.evaluate('SAHTE.kopacak = 1')
+    s.click('#onayla')
+    s.wait_for_selector('#tekrar-gonder')
+    kontrol('A5-23', 'Eksi eşik kabul edilmez; bağlantı koparsa yönetim işlemi için "tekrar göndermek güvenli" denir', gecersiz and s.is_visible('text=aynı sonucu verir'))
+    s.click('#tekrar-gonder')
+    s.wait_for_selector('text=Kritik seviye kaydedildi')
+    kontrol('A5-24', 'Eşik 600 kaydedilir; mevcut 580 adet kritik seviyenin altında olduğu söylenir (G-10)', s.is_visible('text=Şu an 580 adet; kritik seviyenin altında.'))
+    s.click('text=Tamam')
+
+    # Kullanıcılar (G-17, S-12, S-14)
+    bolum_ac(s, 'kullanicilar')
+    s.click('button[data-kullanici-duzenle="sorumlu@example.com"]')
+    kontrol('A5-25', 'Sorumlu kendi rolünü düşüremez, hesabını pasife alamaz: alanlar kapalı', s.is_disabled('#k-rol-sorumlu') and s.is_disabled('#k-aktif-sorumlu'))
+    s.click('[data-kullanici="sorumlu@example.com"] >> text=Vazgeç')
+    s.click('button[data-kullanici-duzenle="mamul@example.com"]')
+    s.uncheck('#k-depo-mamul-MAM')
+    s.uncheck('#k-aktif-mamul')
+    s.click('#kullanici-kaydet-mamul')
+    s.wait_for_selector('#onayla')
+    pencere = s.inner_text('[role=dialog]')
+    kontrol('A5-26', 'Onay özeti eski → yeni değerleri ve etkisini gösterir', 'MAM, URT → URT' in pencere and 'Etkin → Pasif' in pencere and 'Hesap devre dışı kalacak' in pencere, pencere[:300])
+    goruntu(s, '29-kullanici-guncelle')
+    s.click('#onayla')
+    s.wait_for_selector('text=Mehmet Yıldız güncellendi')
+    s.click('text=Tamam')
+    s.wait_for_selector('[data-kullanici="mamul@example.com"] >> .rozet.hata')
+    kontrol('A5-27', 'Kullanıcı listesinde Mehmet pasif ve yalnız URT yetkili', s.is_visible('[data-kullanici="mamul@example.com"] >> text=Depolar: URT'))
+
+    # Demo verisini sıfırla (G-18): iki adımlı onay
+    bolum_ac(s, 'demo')
+    s.click('#demo-sifirla')
+    s.wait_for_selector('#sifirla-onay')
+    kapali = s.is_disabled('#onayla')
+    s.fill('#sifirla-onay', 'sıfırla')
+    kontrol('A5-28', 'Demo sıfırlama "SIFIRLA" yazılmadan onaylanmaz (G-18)', kapali and s.is_enabled('#onayla'))
+    goruntu(s, '30-demo-sifirla')
+    s.click('#onayla')
+    s.wait_for_selector('text=Demo verisi yüklendi')
+    veri = s.evaluate("""() => { const D = SAHTE.veri; return { hareket: D.hareket.length, sayim: D.sayim.length, transfer: D.transfer.length,
+      a01: D.stok.find(x => x.raf_id === 'r-MRK-A-01').miktar, a05: D.raf.find(r => r.id === 'r-MRK-A-05').aktif,
+      hv3: D.urun.some(u => u.kod === 'HV-003'), mehmet: D.kullanici.find(k => k.id === 'k-mehmet').aktif }; }""")
+    kontrol('A5-29', 'Sıfırlamada hareketler silinir, açılış stoğu yüklenir; ürün, raf ve kullanıcılar kalır (G-18)',
+            veri == {'hareket': 12, 'sayim': 0, 'transfer': 0, 'a01': 1500, 'a05': True, 'hv3': True, 'mehmet': False}, veri)
+    s.click('text=Panele dön')
+    s.wait_for_selector('.panel-ozet')
+    kontrol('A5-30', 'Panel ve yönetim ekranlarında yatay kaydırma yok (K-01)', yatay_kaydirma_yok(s))
+
+    # Pasif hesap giriş yapamaz (S-14)
+    oturum_degistir(s, 'mamul@example.com')
+    s.wait_for_selector('text=Hesabınız devre dışı. Depo sorumlusuyla görüşün.')
+    kontrol('A5-31', 'Pasife alınan kullanıcı giriş yapamaz, nedeni yazılır (S-14)', s.is_visible('#eposta'))
+    goruntu(s, '31-pasif-hesap')
+    kontrol('A5-32', 'Tarayıcı konsolunda beklenmeyen hata yok', not [x for x in hatalar if 'Beklenmeyen' in x or 'Uncaught' in x or 'TypeError' in x], hatalar[:3])
+    s.context.close()
+
+
 def main():
     srv = sunucu()
     with sync_playwright() as p:
@@ -512,6 +753,7 @@ def main():
             adim2(tarayici)
             adim3(tarayici)
             adim4(tarayici)
+            adim5(tarayici)
         finally:
             tarayici.close()
             srv.shutdown()

@@ -50,7 +50,8 @@ export function hareketYonu(h) {
     case 'transfer_gonder': return `${kaynak} → yolda (${h.transfer_hedef_depo_kod})`;
     case 'transfer_teslim': return `yoldan → ${hedef}`;
     case 'transfer_iptal': return `iptal → ${hedef} (kaynağa döndü)`;
-    default: return `${kaynak || '—'} → ${hedef || '—'}`;
+    // Ters kayıt ve sayım düzeltmesi tek yönlü olabilir: yalnız düşülen ya da yalnız eklenen raf
+    default: return kaynak && hedef ? `${kaynak} → ${hedef}` : kaynak ? `${kaynak} →` : `→ ${hedef || '—'}`;
   }
 }
 
