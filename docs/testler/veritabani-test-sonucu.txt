@@ -1,0 +1,99 @@
+Veritabanı test sonucu · 14.12.2026 21:31 · 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+Komut: bash supabase/test/calistir.sh
+
+1) Supabase taklidi (süper kullanıcı), proje dosyaları 01–04 (proje_sahibi)
+2) Demo kullanıcıları: Supabase Auth'un yaptığı gibi supabase_auth_admin rolüyle eklenir
+   tetikleyicinin açtığı profil sayısı: 3
+3) Tekrar çalıştırılabilirlik: 01–05 ikinci kez (proje_sahibi)
+4) Testler
+ Test | Sonuç |                                                     Açıklama                                                     
+------+-------+------------------------------------------------------------------------------------------------------------------
+ T01  | GEÇTİ | Giriş: 2 çuval iplik 50 kg olarak kaydedilir (G-05, İK-05, S-01)
+ T02a | GEÇTİ | Adet birimli üründe 2,5 adet reddedilir (S-02, İK-04)
+ T02b | GEÇTİ | Sıfır miktar reddedilir (S-02)
+ T02c | GEÇTİ | Eksi miktar reddedilir (S-02)
+ T03  | GEÇTİ | Ürüne tanımlı olmayan birim reddedilir: iplikte koli (S-01)
+ T04  | GEÇTİ | Raftaki 40 adetten 60 adet çıkış reddedilir (S-03, İK-01)
+ T04b | GEÇTİ | Reddedilen çıkıştan sonra stok değişmedi (40 adet)
+ T05  | GEÇTİ | Çıkış: 40 adetten 10 adet; kalan 30 (G-06)
+ T06a | GEÇTİ | Sevkiyat çıkışında belge numarası zorunlu (İK-14)
+ T06b | GEÇTİ | Fire çıkışında açıklama zorunlu (İK-14)
+ T06c | GEÇTİ | Tedarik girişinde irsaliye numarası zorunlu (İK-14)
+ T07  | GEÇTİ | Aynı işlem kimliğiyle ikinci istek yeni hareket oluşturmaz; stok bir kez düşer (S-05, İK-03)
+ T08  | GEÇTİ | Yetkisiz depoda (MAM) çıkış reddedilir (S-12, İK-06)
+ T09a | GEÇTİ | Personel sayım farkını onaylayamaz (S-11)
+ T09b | GEÇTİ | Personel transfer iptal edemez (S-11, İK-09)
+ T09c | GEÇTİ | Personel ters kayıt yapamaz (S-11, İK-11)
+ T09d | GEÇTİ | Personel demo verisini sıfırlayamaz (S-11)
+ T09e | GEÇTİ | Personel kullanıcı yetkisi değiştiremez (S-11, İK-16)
+ T10a | GEÇTİ | Tabloya doğrudan stok eklenemez (K-04)
+ T10b | GEÇTİ | Stok tablosu doğrudan güncellenemez (K-04)
+ T10c | GEÇTİ | Hareket kaydı doğrudan silinemez (K-04, İK-11)
+ T10d | GEÇTİ | Doğrudan hareket kaydı eklenemez (K-04)
+ T12a | GEÇTİ | Kaynak ve hedef raf aynı olamaz (S-08, İK-07)
+ T12b | GEÇTİ | Depo transferinde kaynak ve hedef depo aynı olamaz (S-08)
+ T13  | GEÇTİ | Raf transferi: A-01 1500→1400, A-05 0→100 (G-07)
+ T14a | GEÇTİ | Depo transferi: 12 çuval (300 kg) yola çıkar; raflar + yolda toplamı korunur (G-08, İK-08)
+ T14b | GEÇTİ | Transferi gönderen kişi teslim alamaz (S-09, İK-07)
+ T15a | GEÇTİ | Depo transferi: 1 bidon boya (20 kg) yola çıkar; B-01 400→380
+ T21a | GEÇTİ | Ayşe MAM stoklarını göremez; depo listesi yalnız MRK, URT (İK-06, G-02)
+ T25  | GEÇTİ | Arama: "havlu" 2 ürün, "IPLIK" ipliği bulur (Türkçe harf ve büyük-küçük farkı yok), "%" hiçbir şey bulmaz (G-03)
+ T23a | GEÇTİ | Bağlantı koptuktan sonra işlem kimliğiyle sorgu: kayıt bulunur (S-06)
+ T14c | GEÇTİ | Hedef depodaki başka kullanıcı teslim alır: H-01 200→500 (G-08)
+ T14d | GEÇTİ | Teslim alınmış transfer yeniden teslim alınamaz (S-09)
+ T15b | GEÇTİ | Hedef depo personeli kendisine gelen transferi görür (S-09, İK-06)
+ T16a | GEÇTİ | Sayım: sistem 100, sayılan 95; fark −5 onay bekler, stok değişmez (G-11, İK-10)
+ T16b | GEÇTİ | Aynı raf ve ürün için ikinci bekleyen sayım açılamaz (S-10, İK-10)
+ T16c | GEÇTİ | Sayım onay beklerken aynı raftan 20 adet çıkış: 100→80
+ T17a | GEÇTİ | Sayım: sistem 144, sayılan 100; fark −44 onay bekler
+ T17b | GEÇTİ | Ardından 10 koli (120 adet) sevkiyat: 144→24 (İK-05)
+ T18  | GEÇTİ | Kritik seviyenin altına düşen çıkış yapılır ve uyarı döner: 180 / 200 (S-07, İK-13)
+ T21b | GEÇTİ | Mehmet MRK stoklarını göremez (İK-06)
+ T23b | GEÇTİ | Başkasının işlem kimliği sorgulanamaz (S-06)
+ T19a | GEÇTİ | Pasif ürünle işlem yapılamaz: BR-002 (S-13, İK-12)
+ T14e | GEÇTİ | Teslim alınmış transfer iptal edilemez (İK-09)
+ T15c | GEÇTİ | Sorumlu yoldaki transferi iptal eder; miktar kaynağa döner: B-01 380→400 (G-13, İK-09)
+ T16d | GEÇTİ | Onayda sayım anındaki fark uygulanır: 80−5 = 75, 95'e eşitlenmez (İK-10)
+ T17c | GEÇTİ | Farkı uygulamak stoğu eksiye düşürecekse onay reddedilir (S-10)
+ T17d | GEÇTİ | Sayımı reddetmek için gerekçe zorunlu (İK-14)
+ T17e | GEÇTİ | Sorumlu sayımı gerekçeyle reddeder; stok değişmez (G-12)
+ T19b | GEÇTİ | Stoğu olan ürün pasife alınamaz (S-13, İK-12)
+ T22a | GEÇTİ | Ters kayıt: hatalı çıkış silinmeden geri alınır; A-03 30→40 (G-14, İK-11)
+ T22b | GEÇTİ | Bir hareket ikinci kez ters kayıtla düzeltilemez (İK-11)
+ T22c | GEÇTİ | Gönderim kaydına ters kayıt yapılamaz; yoldaki transfer iptal edilir (İK-09, İK-11)
+ T22d | GEÇTİ | Teslim alınmış transfer ters kayıtla geri alınır: URT H-01 500→200, MRK A-02 450→750; toplam değişmez (İK-09)
+ T19c | GEÇTİ | Stoğu olan raf pasife alınamaz (S-13, İK-12)
+ T19d | GEÇTİ | Boş raf pasife alınır (G-15, İK-16)
+ T19e | GEÇTİ | Pasif rafa giriş yapılamaz (S-13, İK-12)
+ T26  | GEÇTİ | Yoldaki transfer hedef deponun "yolda gelen" bilgisinde görünür: 2 koli = 48 adet (S-09)
+ T21c | GEÇTİ | Sorumlu üç deponun stoğunu da görür (İK-06)
+ T20a | GEÇTİ | Pasife alınmış kullanıcı açık oturumla işlem yapamaz (S-14, İK-15)
+ T20b | GEÇTİ | Pasif kullanıcı hiçbir stoğu göremez (S-14)
+ T21d | GEÇTİ | Giriş yapmamış ziyaretçi stok okuyamaz (K-04)
+ T21e | GEÇTİ | Giriş yapmamış ziyaretçi işlem fonksiyonu çağıramaz (K-04)
+ T11a | GEÇTİ | Veritabanı sahibi bile hareket silemez (İK-11)
+ T11b | GEÇTİ | Veritabanı sahibi bile hareketi değiştiremez (İK-11)
+ T24a | GEÇTİ | Defter tutarlılığı: her raftaki stok, hareketlerin toplamına eşit (K-03, K-08)
+ T24b | GEÇTİ | Yoldaki miktar, transfer hareketleriyle tutarlı (İK-08)
+ T24c | GEÇTİ | Hiçbir rafta eksi stok yok (İK-01, B-03)
+
+ Geçen | Kalan | Toplam 
+-------+-------+--------
+    68 |     0 |     68
+
+5) Eşzamanlılık testleri
+E1 · Son 10 adet için iki eşzamanlı çıkış (S-04)
+    Ayşe:  "hareket_no": 14
+    Selin: Yetersiz stok: A-03 rafında 0 adet var, 10 adet istendi.
+    Selin'in isteği 1.5 sn bekledi; kalan stok 0.00; çıkış hareketi 2
+  E1a  GEÇTİ  İlk gelen işlem kaydedildi
+  E1b  GEÇTİ  İkinci işlem bekledi, güncel stoğu (0) gördü ve reddedildi
+  E1c  GEÇTİ  Stok eksiye düşmedi (0), yalnız 2 çıkış hareketi var (30 + 10)
+E2 · Aynı işlemin eşzamanlı ikinci gönderimi (S-05)
+    hareket sayısı 1; A-06 stoğu 100.00 kg (4 çuval × 25)
+  E2a  GEÇTİ  İkinci istek yeni işlem yapmadı, ilkinin sonucunu aldı
+  E2b  GEÇTİ  Tek hareket var; stok bir kez arttı (100 kg)
+E3 · 8 eşzamanlı oturum × 25 işlem (200 işlem)
+    hata 0, kilitlenme (deadlock) 0, kaydedilen hareket 200, A-01 + A-02 = 2206.00 kg (beklenen 2206.00)
+  E3a  GEÇTİ  200 işlemin hepsi kaydedildi; kilitlenme yok
+  E3b  GEÇTİ  Her raftaki stok hareket defteriyle tutarlı; toplam beklenen değerde

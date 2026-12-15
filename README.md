@@ -35,14 +35,17 @@ Yalnızca sentetik demo verisiyle çalışan hesaplardır; gerçek kişisel veri
 ## Klasör yapısı
 
 ```
-app/        Arayüz dosyaları (HTML, CSS, JavaScript)
-supabase/   Veritabanı kurulum dosyaları (tablolar, kurallar, RLS, örnek veri)
-docs/       Analiz notları ve AI Development Log
+app/              Arayüz dosyaları (HTML, CSS, JavaScript)
+supabase/         Veritabanı kurulum dosyaları (tablolar, kurallar, RLS, örnek veri)
+supabase/test/    Yerel veritabanı testleri (68 kural testi, 7 eşzamanlılık kontrolü)
+docs/             Veri modeli, diyagramlar ve AI Development Log
 ```
 
 ## Kurulum ve çalıştırma
 
-_(Geliştirme adımları tamamlandıkça yazılacak.)_
+- Veritabanı: [supabase/README.md](supabase/README.md) (Supabase'e kurulum sırası ve yerel test)
+- Veri modeli ve veri sözlüğü: [docs/veri-modeli.md](docs/veri-modeli.md)
+- Arayüz: _(geliştirme adımları tamamlandıkça yazılacak)_
 
 ## Güvenlik notu
 

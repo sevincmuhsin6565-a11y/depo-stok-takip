@@ -27,5 +27,27 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
 - **Araç ve amaç:** Claude (Opus 5.5), tarayıcı üzerinden. Supabase projesini güvenli varsayılanlarla kurmak.
 - **AI çıktısı:** "Yeni tablolarda RLS'yi otomatik etkinleştir" açıldı; "yeni tablolara API erişimini otomatik ver" kapalı bırakıldı.
 - **Ekibin kararı:** _(öğrenci onaylayacak)_ Gerekçe: en az yetki ilkesi. Her tablonun API erişimi SQL dosyasında tek tek ve bilerek verilecek.
-- **Doğrulama:** Tablolar kurulduktan sonra yetkisiz bir hesapla erişim testi (T- numarası test tablosunda verilecek).
+- **Doğrulama:** Yetkisiz erişim testleri: giriş yapmamış ziyaretçi tablo okuyamaz ve fonksiyon çağıramaz (T21d, T21e); giriş yapmış kullanıcı tablolara doğrudan yazamaz (T10a–d). Bkz. kayıt 5.
+- **Öğrenci notu:** _(doldur)_
+
+## 4. Analiz ve yedi tasarım kararı (14 Aralık 2026)
+
+- **Araç ve amaç:** Claude (Opus 5.5). Şartnamedeki vakayı somut bir işletmeye uyarlamak; gereksinimleri, iş kurallarını ve kötü senaryoları çıkarmak; karar gerektiren noktaları öğrenciye sunmak.
+- **Prompt (özet):** "Şartnameye ve Hafta 1–5 ders slaytlarına göre analizi yap. Senin karar veremeyeceğin noktaları önerin ve alternatifiyle bana sor."
+- **AI çıktısı:** 19 işlevsel ve 8 kalite gereksinimi, 8 veri gereksinimi, 16 iş kuralı ve 14 senaryo (8'i şartname listesinden, 6'sı özgün). Her senaryo şartnamenin 7 sorusuyla cevaplandı. Ayrıca 7 karar noktası çıkarıldı; her birinde öneri, gerekçe ve alternatif verildi.
+- **Ekibin kararı:** 7 kararın tamamında öneri kabul edildi: (1) depo transferi iki adımlı (gönder, teslim al), (2) kritik seviyenin altına düşüren çıkış engellenmez ama uyarı verir, (3) tüm sayım farkları sorumlu onayına gider, (4) hatalı kaydı yalnız sorumlu ters kayıtla düzeltir, (5) transferi gönderen kişi aynı transferi teslim alamaz, (6) kullanıcı yönetimi uygulamada yapılır, (7) 14 senaryo.
+- **Doğrulama:** Senaryolar Hafta 5 slayt 19'daki sorularla (son 10 ürünü iki kişi aynı anda çıkarırsa; transfer sırasında bağlantı kesilirse; toplam stok nasıl korunur) karşılaştırıldı. Her kural en az bir senaryoya ve teste bağlandı.
+- **Öğrenci notu:** _(en az iki karar için kendi gerekçeni kendi cümlelerinle yaz)_
+
+## 5. Veritabanı: şema, iş kuralları ve güvenlik (14 Aralık 2026)
+
+- **Araç ve amaç:** Claude (Opus 5.5). Analizdeki veri gereksinimlerini ve iş kurallarını PostgreSQL'e çevirmek. Kuralların arayüzde değil veritabanında uygulanması, böylece arayüz atlansa bile geçerli olması.
+- **Prompt (özet):** "Analizdeki VG ve İK'ları SQL'e çevir. Her kural veritabanında uygulansın; Supabase'e yüklemeden önce yerel bir test ortamında dene."
+- **AI çıktısı:** 5 SQL dosyası (11 tablo, 18 işlem fonksiyonu, 6 görünüm, satır düzeyinde güvenlik politikaları), 68 kural testi ve 7 eşzamanlılık kontrolü. İlk sürümde 4 sorun vardı; testler ve kaynak kontrolü bunları buldu ve AI düzeltti:
+  1. Hedef depoda henüz stoğu olmayan ürünün yoldaki transferi "yolda gelen" listesinde görünmüyordu. T26 testi yakaladı.
+  2. Yeni kullanıcı tetikleyicisi, dosya Supabase'de ikinci kez çalıştırılınca hata verecekti. Supabase'de `auth.users` tablosunun sahibi Supabase'in kendi rolüdür; mevcut tetikleyici silinemez. Sorun, Supabase'in belgeleri okunup test ortamı Supabase'in yetki düzenine benzetilince görüldü. Tetikleyici "yoksa oluştur" biçimine çevrildi.
+  3. Kod analiz dokümanıyla karşılaştırıldı. İK-09'a göre teslim alınmış transfer ters kayıtla düzeltilebilmeli, ama kod buna izin vermiyordu. İK-12 ve İK-16 rafın pasife alınmasını istiyordu, ama bunun için fonksiyon yoktu. İkisi eklendi ve test edildi (T22d, T19c–e).
+  4. Analiz dokümanında dört yer kodla uyumlu hâle getirildi: İK-14 metni (hangi işlemde belge numarası istendiği), VG-02 ve VG-03 erişim satırları (depo ve raf listesi ile kullanıcı adları herkese görünür; gerekçe: transfer hedefi seçimi ve hareket geçmişinde "kim yaptı" bilgisi) ve S-07 örneği (HV-001 yerine demo verisine uyan HV-002).
+- **Ekibin kararı:** _(Supabase'e yüklemeden önce öğrenci okuyup onaylayacak; şartname §8)_
+- **Doğrulama:** Yerel PostgreSQL 16'da Supabase rolleri taklit edildi: giriş yapmamış ziyaretçi, giriş yapmış kullanıcı ve süper kullanıcı olmayan proje sahibi. 68/68 kural testi ve 7/7 eşzamanlılık kontrolü geçti. Eşzamanlılık kontrolleri: iki kullanıcı aynı anda son 10 adedi çıkarınca biri reddedildi ve stok 0'da kaldı; aynı işlem aynı anda iki kez gönderilince tek hareket oluştu; 8 oturumda aynı anda 200 işlemde kilitlenme olmadı ve stok hareket defteriyle birebir tutarlı kaldı. Dosyalar iki kez art arda çalıştırılarak tekrar çalıştırılabilirlik doğrulandı.
 - **Öğrenci notu:** _(doldur)_
