@@ -984,3 +984,21 @@ begin
   k := ic.kullanici_dogrula(true);
   return ic.demo_yukle(k.id);
 end $$;
+
+
+-- =====================================================================
+-- F. Çalışırlık kontrolü (K-07)
+-- =====================================================================
+-- Ücretsiz Supabase projesi bir hafta yeterli veritabanı kullanımı görmezse
+-- duraklatılır. GitHub Actions bu fonksiyonu her gün çağırır
+-- (.github/workflows/gunluk-kontrol.yml). Fonksiyon gerçek bir sorgu çalıştırır
+-- ama iş verisi döndürmez: yalnız durum ve sunucu zamanı. Giriş yapmamış
+-- ziyaretçinin (anon) çağırabildiği tek fonksiyondur.
+create or replace function public.saglik_kontrolu()
+returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'durum', case when exists (select 1 from public.depo) then 'calisiyor' else 'veri-yok' end,
+    'zaman', now())
+$$;
+

@@ -516,3 +516,24 @@ begin
     r::text);
 end $$;
 reset role;
+
+-- Günlük çalışırlık kontrolü (K-07): ziyaretçi yalnız durum bilgisi alır
+set role anon;
+select test.kaydet('T27a', 'Giriş yapmamış ziyaretçi saglik_kontrolu() ile yalnız durum ve zaman alır: "calisiyor" (K-07)',
+  (select r ->> 'durum' = 'calisiyor'
+          and (select array_agg(k order by k) from jsonb_object_keys(r) k) = array['durum', 'zaman']
+   from (select public.saglik_kontrolu() as r) x),
+  (select public.saglik_kontrolu()::text));
+reset role;
+
+select test.kaydet('T27b', 'Ziyaretçinin tek yetkisi saglik_kontrolu(); tablolar, görünümler ve diğer fonksiyonlar kapalı (K-04, K-07)',
+  (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'ic') and has_function_privilege('anon', p.oid, 'execute')) = array['saglik_kontrolu']
+  and not exists (
+    select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p')
+       and has_table_privilege('anon', c.oid, 'select, insert, update, delete')),
+  (select string_agg(p.proname, ', ')
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'ic') and has_function_privilege('anon', p.oid, 'execute')));

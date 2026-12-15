@@ -224,6 +224,10 @@ grant execute on function
   public.demo_verisi_yukle()
 to authenticated;
 
+-- Günlük çalışırlık kontrolü (K-07): giriş yapmamış ziyaretçinin çağırabildiği tek
+-- fonksiyon; yalnız durum ve zaman döndürür, hiçbir tabloya erişim vermez
+grant execute on function public.saglik_kontrolu() to anon, authenticated;
+
 -- Supabase Auth, yeni kullanıcı oluşturunca profil tetikleyicisini çalıştırır
 do $$
 begin

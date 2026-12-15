@@ -1,0 +1,53 @@
+name: Günlük çalışırlık kontrolü
+
+# K-07 · Ücretsiz Supabase projesi bir hafta yeterli veritabanı kullanımı görmezse
+# duraklatılır. Bu iş günde iki kez:
+#   1. Canlı siteyi GitHub'ın sunucusundan açar (başka bir ağdan erişilebilirlik).
+#   2. Yayındaki config.js'ten Supabase adresini ve publishable key'i okur. Depoda
+#      anahtar yoktur; publishable key zaten tarayıcıya giden, herkese açık anahtardır.
+#   3. Yalnız durum bilgisi döndüren saglik_kontrolu() fonksiyonunu üç kez çağırır.
+# Elle çalıştırmak için: Actions > Günlük çalışırlık kontrolü > Run workflow.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'    # 08:23 Türkiye saati
+    - cron: '47 17 * * *'   # 20:47 Türkiye saati
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://depo-stok-takip-vert.vercel.app
+    steps:
+      - name: Canlı site açılıyor mu?
+        run: |
+          curl -fsS --retry 3 --retry-delay 15 -o /dev/null \
+            -w 'Ana sayfa: HTTP %{http_code}, %{time_total} sn\n' "$SITE/"
+
+      - name: Supabase bağlantı bilgisini yayındaki config.js'ten oku
+        run: |
+          curl -fsS --retry 3 --retry-delay 15 "$SITE/config.js" -o config.js
+          ayar=$(sed -n 's/^window\.UYGULAMA_AYAR = \(.*\);$/\1/p' config.js)
+          url=$(jq -r '.supabaseUrl' <<< "$ayar")
+          anahtar=$(jq -r '.supabaseAnahtar' <<< "$ayar")
+          [[ "$url" =~ ^https://[a-z0-9-]+\.supabase\.co$ ]] || { echo "config.js'te geçerli bir Supabase adresi yok"; exit 1; }
+          [[ "$anahtar" == sb_publishable_* ]] || { echo "config.js'te publishable key yok"; exit 1; }
+          echo "::add-mask::$anahtar"
+          echo "SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANAHTAR=$anahtar" >> "$GITHUB_ENV"
+          echo "Yayındaki sürüm: $(jq -r '.surum' <<< "$ayar")"
+
+      - name: Veritabanı çalışırlık kontrolü (saglik_kontrolu)
+        run: |
+          for i in 1 2 3; do
+            cevap=$(curl -fsS --retry 3 --retry-delay 15 -X POST "$SUPABASE_URL/rest/v1/rpc/saglik_kontrolu" \
+              -H "apikey: $SUPABASE_ANAHTAR" -H "Content-Type: application/json" -d '{}')
+            echo "Deneme $i: $cevap"
+            [ "$(jq -r '.durum' <<< "$cevap")" = "calisiyor" ] || { echo "Veritabanı beklenen cevabı vermedi"; exit 1; }
+            sleep 5
+          done

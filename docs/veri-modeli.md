@@ -194,6 +194,7 @@ Tüm kurallar veritabanında uygulanır. Arayüz atlanıp doğrudan istek gönde
 | İK-14 Zorunlu bilgiler | `ic.zorunlu_bilgi`; iptal ve ret gerekçesi kısıtları | T06a–c, T17d |
 | İK-15 Yalnız aktif kullanıcı | `ic.kullanici_dogrula`; okuma politikaları pasif kullanıcıya hiçbir satır göstermez | T20a–b |
 | İK-16 Ana veriyi yalnız sorumlu değiştirir | `ic.kullanici_dogrula(true)`; tablolara yazma yetkisi yok | T09d–e, T10a–b |
+| K-07 Çalışırlık | `saglik_kontrolu`; `.github/workflows/gunluk-kontrol.yml` her gün canlı siteyi açar ve bu fonksiyonu çağırır | T27a–b |
 
 ## Uygulamanın çağırdığı fonksiyonlar
 
@@ -219,6 +220,7 @@ Tarayıcı tablolara yazamaz; stoğu değiştiren her işlem aşağıdaki fonksi
 | `kullanici_listesi` | Kullanıcıları, rollerini ve depolarını listeler | Yalnız sorumlu | G-17 |
 | `kullanici_guncelle` | Rolü, durumu ve depo yetkilerini değiştirir | Yalnız sorumlu | G-17 |
 | `demo_verisi_yukle` | İşlem verilerini siler, açılış stoğunu yeniden yükler | Yalnız sorumlu | G-18 |
+| `saglik_kontrolu` | Günlük çalışırlık kontrolü: gerçek bir sorgu çalıştırır, yalnız durum ve zaman döndürür | Herkes, giriş yapmamış ziyaretçi dahil (GitHub Actions her gün çağırır) | K-07 |
 
 ## Ekranların okuduğu görünümler
 
@@ -236,7 +238,7 @@ Görünümler okuyan kullanıcının yetkileriyle çalışır (`security_invoker
 ## Güvenlik özeti
 
 - Her tabloda satır düzeyinde güvenlik (RLS) açıktır. Tablolarda yalnız okuma politikası vardır, yazma politikası yoktur.
-- Giriş yapmamış ziyaretçi (`anon`) hiçbir tabloyu okuyamaz ve hiçbir fonksiyonu çağıramaz.
+- Giriş yapmamış ziyaretçi (`anon`) hiçbir tabloyu okuyamaz. Çağırabildiği tek fonksiyon `saglik_kontrolu`'dur; o da iş verisi değil, yalnız durum ve zaman döndürür (K-07).
 - İç yardımcı fonksiyonlar `ic` şemasındadır. Supabase'in dışa açık API'si bu şemayı göstermez.
 - Tarayıcıda yalnız publishable key kullanılır. Secret key hiçbir yerde kullanılmaz (K-05, KS-03).
 
@@ -244,5 +246,5 @@ Görünümler okuyan kullanıcının yetkileriyle çalışır (`security_invoker
 
 Veritabanı, Supabase'e yüklenmeden önce yerel bir PostgreSQL 16'da test edildi. Test ortamı Supabase'in rollerini taklit eder. Proje dosyaları süper kullanıcıyla değil, Supabase'deki gibi yetkisi sınırlı bir rolle çalıştırılır. Çalıştırma: `bash supabase/test/calistir.sh`
 
-- 70 kural testi: miktar ve birim, stok yeterliliği, yetkiler, transfer, sayım, ters kayıt, pasif ürün, raf ve kullanıcı, doğrudan tablo yazma, defter tutarlılığı, demo verisini sıfırlama ve Supabase ortam kuralı (WHERE koşulsuz UPDATE/DELETE yok).
+- 72 kural testi: miktar ve birim, stok yeterliliği, yetkiler, transfer, sayım, ters kayıt, pasif ürün, raf ve kullanıcı, doğrudan tablo yazma, defter tutarlılığı, demo verisini sıfırlama, Supabase ortam kuralı (WHERE koşulsuz UPDATE/DELETE yok) ve ziyaretçinin yalnız çalışırlık kontrolünü çağırabilmesi.
 - 7 eşzamanlılık kontrolü: iki kullanıcının aynı anda son stoğu çıkarması (S-04), aynı işlemin eşzamanlı ikinci gönderimi (S-05), 8 oturumda aynı anda 200 işlem.

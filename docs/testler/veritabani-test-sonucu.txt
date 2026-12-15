@@ -1,4 +1,4 @@
-Veritabanı test sonucu · 15.12.2026 20:27 · 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+Veritabanı test sonucu · 15.12.2026 20:38 · 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 Komut: bash supabase/test/calistir.sh
 
 1) Supabase taklidi (süper kullanıcı), proje dosyaları 01–04 (proje_sahibi)
@@ -110,10 +110,12 @@ psql:/home/claude/depo-stok-takip/supabase/01_sema.sql:200: NOTICE:  relation "h
  T24c | GEÇTİ | Hiçbir rafta eksi stok yok (İK-01, B-03)
  T26a | GEÇTİ | Fonksiyonlarda WHERE koşulu olmayan UPDATE veya DELETE yok (Supabase pg_safeupdate)
  T26b | GEÇTİ | Sorumlu demo verisini sıfırlar: 12 açılış hareketi, açık transfer ve sayım yok, raflar ve BR-002 dışındaki ürünler etkin (G-18)
+ T27a | GEÇTİ | Giriş yapmamış ziyaretçi saglik_kontrolu() ile yalnız durum ve zaman alır: "calisiyor" (K-07)
+ T27b | GEÇTİ | Ziyaretçinin tek yetkisi saglik_kontrolu(); tablolar, görünümler ve diğer fonksiyonlar kapalı (K-04, K-07)
 
  Geçen | Kalan | Toplam 
 -------+-------+--------
-    70 |     0 |     70
+    72 |     0 |     72
 
 5) Eşzamanlılık testleri
 E1 · Son 10 adet için iki eşzamanlı çıkış (S-04)
@@ -128,6 +130,6 @@ E2 · Aynı işlemin eşzamanlı ikinci gönderimi (S-05)
   E2a  GEÇTİ  İkinci istek yeni işlem yapmadı, ilkinin sonucunu aldı
   E2b  GEÇTİ  Tek hareket var; stok bir kez arttı (100 kg)
 E3 · 8 eşzamanlı oturum × 25 işlem (200 işlem)
-    hata 0, kilitlenme (deadlock) 0, kaydedilen hareket 200, A-01 + A-02 = 2168.00 kg (beklenen 2168.00)
+    hata 0, kilitlenme (deadlock) 0, kaydedilen hareket 200, A-01 + A-02 = 2201.00 kg (beklenen 2201.00)
   E3a  GEÇTİ  200 işlemin hepsi kaydedildi; kilitlenme yok
   E3b  GEÇTİ  Her raftaki stok hareket defteriyle tutarlı; toplam beklenen değerde

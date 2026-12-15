@@ -25,4 +25,4 @@ PostgreSQL 16 kurulu bir bilgisayarda:
 bash supabase/test/calistir.sh
 ```
 
-Betik boş bir test veritabanı açar, Supabase'in rollerini taklit eder (`anon`, `authenticated`, süper kullanıcı olmayan proje sahibi) ve dosyaları Supabase'deki sırayla iki kez çalıştırır. Ardından 70 kural testini ve 7 eşzamanlılık kontrolünü koşar. Supabase, API isteklerinde WHERE koşulu olmayan UPDATE ve DELETE komutlarını engeller (pg_safeupdate); yerelde bu eklenti olmadığı için T26a testi fonksiyon gövdelerini bu kurala göre tarar. Bağlantı ayarları `PGHOST`, `PGPORT` ve `PGUSER` ortam değişkenleriyle değiştirilebilir.
+Betik boş bir test veritabanı açar, Supabase'in rollerini taklit eder (`anon`, `authenticated`, süper kullanıcı olmayan proje sahibi) ve dosyaları Supabase'deki sırayla iki kez çalıştırır. Ardından 72 kural testini ve 7 eşzamanlılık kontrolünü koşar. Supabase, API isteklerinde WHERE koşulu olmayan UPDATE ve DELETE komutlarını engeller (pg_safeupdate); yerelde bu eklenti olmadığı için T26a testi fonksiyon gövdelerini bu kurala göre tarar. Bağlantı ayarları `PGHOST`, `PGPORT` ve `PGUSER` ortam değişkenleriyle değiştirilebilir.

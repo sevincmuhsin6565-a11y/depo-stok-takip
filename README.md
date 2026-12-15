@@ -57,7 +57,7 @@ Canlı demodan önce sorumlu hesabıyla **Panel > Yönetim > Demo verisi** böl�
 app/              Arayüz: index.html, css/, js/ (ekranlar js/ekranlar/ altında)
 scripts/          Yayın sırasında app/config.js dosyasını ortam değişkenlerinden üreten betik
 supabase/         Veritabanı kurulum dosyaları (tablolar, kurallar, RLS, örnek veri)
-supabase/test/    Yerel veritabanı testleri (70 kural testi, 7 eşzamanlılık kontrolü)
+supabase/test/    Yerel veritabanı testleri (72 kural testi, 7 eşzamanlılık kontrolü)
 test/arayuz/      Tarayıcıda çalışan arayüz testleri (sahte veri katmanıyla)
 docs/             Veri modeli, diyagramlar, test çıktıları ve AI Development Log
 vercel.json       Yayın ayarları ve güvenlik başlıkları (CSP)
@@ -95,3 +95,8 @@ Testler uygulamayı Chrome'da 360 px genişlikte açar ve 112 kontrol yapar (gir
 - Tarayıcıya giden tek anahtar Supabase'in publishable key'idir; GitHub'a konmaz, Vercel ortam değişkeninde tutulur.
 - Tam yetkili secret key projede hiç kullanılmaz.
 - Her tabloda Row Level Security açıktır; yetkiler veritabanında kontrol edilir.
+- Giriş yapmamış ziyaretçi hiçbir tabloyu okuyamaz. Çağırabildiği tek fonksiyon, yalnız durum bilgisi döndüren `saglik_kontrolu()`'dur.
+
+## Günlük çalışırlık kontrolü
+
+Ücretsiz Supabase projesi bir hafta yeterince kullanılmazsa duraklatılır. `.github/workflows/gunluk-kontrol.yml` günde iki kez GitHub'ın sunucusundan canlı siteyi açar, yayındaki `config.js` dosyasından Supabase adresini ve publishable key'i okur ve `saglik_kontrolu()` fonksiyonunu çağırır (K-07). Depoda anahtar yoktur; GitHub'a gizli değer girmek de gerekmez. Elle çalıştırmak için: GitHub > Actions > Günlük çalışırlık kontrolü > Run workflow.
