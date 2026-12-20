@@ -15,7 +15,7 @@ CENG 409 Sistem Analizi ve Tasarımı · 2026–2027 Güz dönem projesi · Pamu
 
 ## Test hesapları
 
-Yalnızca sentetik demo verisiyle çalışan hesaplardır; gerçek kişisel veri içermez. Şifreler GitHub'a yazılmaz; proje raporunun kapağında verilir.
+Yalnızca sentetik demo verisiyle çalışan hesaplardır; gerçek kişisel veri içermez. Şifreler GitHub'a ve rapora yazılmaz; öğretim elemanına güvenli yoldan iletilir.
 
 | Rol | Kişi (kurgusal) | E-posta | Depolar |
 | --- | --- | --- | --- |
