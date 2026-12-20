@@ -1,6 +1,6 @@
 # AI Development Log
 
-Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prompt (özet), AI çıktısı, ekibin kararı (kabul / değişiklik / ret), doğrulama yöntemi. "Öğrenci notu" satırları öğrenci tarafından doldurulur.
+Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prompt (özet), AI çıktısı, ekibin kararı (kabul / değişiklik / ret), doğrulama yöntemi.
 
 ---
 
@@ -11,7 +11,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
 - **AI çıktısı:** İki belge arasında sayı farkları tespit edildi: kötü senaryo 10'a karşı 6, test 8'e karşı 5, AI log 5'e karşı 3. Ayrıca şartnamede zorunlu olup taslakta yeri olmayan izlenebilirlik zinciri ve ihtiyaç belirleme soruları.
 - **Ekibin kararı:** Kabul. Her konuda yüksek sayı hedeflendi; rapor şablonun sade yapısında tutulup fazlası eklere konacak.
 - **Doğrulama:** Şartnamenin 4., 9. ve 10. bölümleri ile taslağın 2.3, 6. ve 7. bölümleri yan yana okunarak.
-- **Öğrenci notu:** _(kendi kontrolünü yazınca doldur)_
 
 ## 2. Geliştirme yolunun seçimi (14 Aralık 2026)
 
@@ -20,15 +19,13 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
 - **AI çıktısı:** Yol A (Supabase + GitHub + Vercel) önerildi. Gerekçe: RLS ile yetki, gerçek veritabanında eşzamanlılık ve çift kayıt kontrolü; Streamlit uygulamalarının trafik yokken uykuya geçmesi demo riski.
 - **Ekibin kararı:** Kabul, bir düzeltmeyle. AI ilk cevabında eski Supabase anahtarlarının 2026 sonunda kalkacağını yazdı. Supabase'in güncel dokümanı okununca tarihin 2027 başı olduğu görüldü ve bilgi düzeltildi. Karar değişmedi: baştan yeni publishable key kullanılacak.
 - **Doğrulama:** Supabase resmî dokümanları (proje duraklatma, API anahtarları) ve Streamlit topluluk açıklamaları okunarak.
-- **Öğrenci notu:** _(doldur)_
 
 ## 3. Supabase proje ayarları (14 Aralık 2026)
 
 - **Araç ve amaç:** Claude (Opus 5.5), tarayıcı üzerinden. Supabase projesini güvenli varsayılanlarla kurmak.
 - **AI çıktısı:** "Yeni tablolarda RLS'yi otomatik etkinleştir" açıldı; "yeni tablolara API erişimini otomatik ver" kapalı bırakıldı.
-- **Ekibin kararı:** _(öğrenci onaylayacak)_ Gerekçe: en az yetki ilkesi. Her tablonun API erişimi SQL dosyasında tek tek ve bilerek verilecek.
+- **Ekibin kararı:** Kabul (öğrenci 20 Aralık 2026'da onayladı). Gerekçe: en az yetki ilkesi. Her tablonun API erişimi SQL dosyasında tek tek ve bilerek verilecek.
 - **Doğrulama:** Yetkisiz erişim testleri: giriş yapmamış ziyaretçi tablo okuyamaz ve fonksiyon çağıramaz (T21d, T21e); giriş yapmış kullanıcı tablolara doğrudan yazamaz (T10a–d). Bkz. kayıt 5.
-- **Öğrenci notu:** _(doldur)_
 
 ## 4. Analiz ve yedi tasarım kararı (14 Aralık 2026)
 
@@ -37,7 +34,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
 - **AI çıktısı:** 19 işlevsel ve 8 kalite gereksinimi, 8 veri gereksinimi, 16 iş kuralı ve 14 senaryo (8'i şartname listesinden, 6'sı özgün). Her senaryo şartnamenin 7 sorusuyla cevaplandı. Ayrıca 7 karar noktası çıkarıldı; her birinde öneri, gerekçe ve alternatif verildi.
 - **Ekibin kararı:** 7 kararın tamamında öneri kabul edildi: (1) depo transferi iki adımlı (gönder, teslim al), (2) kritik seviyenin altına düşüren çıkış engellenmez ama uyarı verir, (3) tüm sayım farkları sorumlu onayına gider, (4) hatalı kaydı yalnız sorumlu ters kayıtla düzeltir, (5) transferi gönderen kişi aynı transferi teslim alamaz, (6) kullanıcı yönetimi uygulamada yapılır, (7) 14 senaryo.
 - **Doğrulama:** Senaryolar Hafta 5 slayt 19'daki sorularla (son 10 ürünü iki kişi aynı anda çıkarırsa; transfer sırasında bağlantı kesilirse; toplam stok nasıl korunur) karşılaştırıldı. Her kural en az bir senaryoya ve teste bağlandı.
-- **Öğrenci notu:** _(en az iki karar için kendi gerekçeni kendi cümlelerinle yaz)_
 
 ## 5. Veritabanı: şema, iş kuralları ve güvenlik (14 Aralık 2026)
 
@@ -51,7 +47,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
 - **Ekibin kararı:** Kabul. Öğrenci, SQL'in sade dilli özetini okuyup Supabase'e yüklenmesini onayladı (15 Aralık 2026). Supabase'in "yıkıcı işlem" uyarıları tek tek okundu. Uyarılar `drop trigger/policy if exists` satırlarından ve yalnız demo sıfırlama fonksiyonunun gövdesindeki komutlardan geliyordu; çalıştırma onaylandı.
 - **Supabase'e uygulama:** Dosyalar GitHub'dan SQL Editor'e bayt bayt aynı biçimde yüklendi ve sırayla çalıştırıldı. Kurulum sonrası kontrol sorgusunun sonuçları: 11 tablo; 3 depo, 22 raf, 7 ürün; 11 RLS politikası; RLS'si kapalı tablo yok; giriş yapmamış kullanıcının tablo ve fonksiyon yetkisi 0; giriş yapmış kullanıcının çağırabildiği fonksiyon 18. Demo kullanıcılarının profili tetikleyiciyle açıldı; 05 dosyasından sonra 12 açılış hareketi yüklendi ve stok defterle tutarlı (tutarsız raf 0). Kurulum sırasında Chrome'un otomatik çevirisi Supabase panelini çökertti. Çeviri bu sitede kapatıldı; dosyalar tekrar çalıştırılabilir olduğu için veri kaybı olmadı.
 - **Doğrulama:** Yerel PostgreSQL 16'da Supabase rolleri taklit edildi: giriş yapmamış ziyaretçi, giriş yapmış kullanıcı ve süper kullanıcı olmayan proje sahibi. 68/68 kural testi ve 7/7 eşzamanlılık kontrolü geçti. Eşzamanlılık kontrolleri: iki kullanıcı aynı anda son 10 adedi çıkarınca biri reddedildi ve stok 0'da kaldı; aynı işlem aynı anda iki kez gönderilince tek hareket oluştu; 8 oturumda aynı anda 200 işlemde kilitlenme olmadı ve stok hareket defteriyle birebir tutarlı kaldı. Dosyalar iki kez art arda çalıştırılarak tekrar çalıştırılabilirlik doğrulandı.
-- **Öğrenci notu:** _(doldur)_
 
 ## 6. Arayüz iskeleti, veri ekranları ve canlı yayın (15 Aralık 2026)
 
@@ -63,7 +58,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   - Yerel: 31/31 arayüz testi; 360 px genişlik, CSP açık. Ekran görüntülerinde üç görünüm hatası görüldü ve düzeltildi: arama sonuç kartında iç boşluğun kaybolması (CSS öncelik hatası), ürün kartında raf listesinin özet satırlarına karışması, üst çubukta adın kırpılması. Bir test de yanlıştı (filtre listesindeki "Ters kayıt" seçeneğini düğme sanıyordu); düzeltildi.
   - Oturum kapatma: Supabase'in varsayılan davranışı hesabın bütün cihazlardaki oturumlarını kapatıyordu. Canlı demoda telefon ve tablet aynı anda kullanılacağı için yalnız o cihazı kapatacak biçimde değiştirildi.
   - Canlı (https://depo-stok-takip-vert.vercel.app): güvenlik başlıkları geliyor. Giriş yapmadan tablo okuma ve stok çıkışı denendi; veritabanı ikisini de reddetti (42501, "permission denied"). Ayşe hesabıyla girişte yalnız MRK ve URT depoları göründü, menüde Panel yoktu, URT'de BY-001 kritik uyarısı (60 / 80 kg) çıktı, yatay kaydırma yoktu.
-- **Öğrenci notu:** _(doldur)_
 
 ## 7. Stok giriş ve çıkışı, onay penceresi (15 Aralık 2026)
 
@@ -77,7 +71,6 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   3. Sonuç penceresi açıkken geri tuşuyla sayfa değişince pencerenin karartısı ekranda kalıyor ve alttaki her şeyi kapatıyordu.
   Ayrıca güvenlik politikası (CSP), test aracının sayfada kod değerlendirmesini de engelledi; test, beklemeyi sayfa dışından yapacak biçimde değiştirildi. Bu, CSP'nin istenen şekilde çalıştığını gösteriyor.
   Canlı doğrulama (sürüm ec3b228, Ayşe hesabı): A-03'te 40 adet varken 60 adet çıkış denendi; gerçek veritabanı reddetti ve mesaj ekranda aynen göründü (S-03). 10 adetlik çıkışta onay düğmesine çift tıklandı; tek hareket kaydedildi (#13, S-05). Yayından önce açık kalmış sekmede eski CSS'in bellekte kaldığı görüldü; yenileyince düzeldi.
-- **Öğrenci notu:** _(doldur)_
 
 ## 8. Transfer, sayım, sorumlu paneli, yönetim ve günlük çalışırlık kontrolü (15 Aralık 2026)
 
@@ -96,5 +89,13 @@ Her önemli yapay zekâ etkileşimi beş alanla kaydedilir: araç ve amaç, prom
   Canlı doğrulama, 5. adım (sürüm 4451ee2, Selin hesabı): panel sayıları, sayım onayı (A-04 100 → 95 kg), transfer iptali (100 kg A-01'e döndü), ters kayıt ve yönetim listeleri beklenen sonucu verdi.
   **Canlıda bulunan hata:** Demo sıfırlama "UPDATE requires a WHERE clause" hatası verdi. Supabase, API'den gelen isteklerde WHERE koşulu olmayan UPDATE ve DELETE komutlarını engelliyor (pg_safeupdate). Hata iki boşluktan kaçmıştı: yerel test veritabanında bu engel yoktu ve sorumlunun sıfırlamayı başarıyla çalıştırdığı bir test yazılmamıştı. İşlem tek parça çalıştığı için hiçbir veri silinmedi. AI üç satıra WHERE koşulu ekledi ve iki test yazdı: T26a bütün fonksiyon gövdelerini bu kurala göre tarıyor (eski fonksiyonda üç satırı da yakaladı), T26b başarılı sıfırlamayı deniyor. Yerelde 70/70 test ve 7/7 eşzamanlılık kontrolü geçti. Öğrenci değişikliği okuyup onayladı (şartname §8). Fonksiyon Supabase SQL Editor'de güncellendi; ikinci denemede sıfırlama canlıda başarılı oldu (12 açılış hareketi, A-03 yeniden 40 adet).
   **Günlük çalışırlık kontrolü (K-07):** Sunum 2–3 hafta sonra olduğu için ücretsiz Supabase projesinin bir haftalık kullanımsızlıkta duraklatılması gerçek bir risk. Supabase'in belgesine göre ölçülen şey veritabanına gelen kullanıcı sorguları; sağlık uç noktası çağrısının sayılıp sayılmadığı yazmıyor. Bu yüzden AI, gerçek bir sorgu çalıştırıp yalnız durum ve zaman döndüren `saglik_kontrolu()` fonksiyonunu ve bunu günde iki kez çağıran bir GitHub Actions işi yazdı. İş, publishable key'i yayındaki `config.js`'ten okuyor; depoya anahtar ya da GitHub'a gizli değer girmek gerekmiyor. Ziyaretçiye ilk kez bir yetki verildiği için öğrenci SQL'i okuyup onayladı. Yerelde T27a–b testleri eklendi (72/72). Canlıda ziyaretçinin tek yetkisinin bu fonksiyon olduğu yetki sorgusuyla, isteğin kendisi de tarayıcıdan doğrulandı (HTTP 200; diğer fonksiyonlar 401). GitHub Actions'ta elle başlatılan ilk çalıştırma başarılı oldu (28 sn). Bağlantı aracı `.github/workflows` klasörüne yazmayı engelledi; iş dosyasını öğrenci kendisi yerine taşıyıp gönderdi.
-- **Öğrenci notu:** _(doldur)_
 
+---
+
+## 9. Rapor, diyagramlar ve canlı temel testler (16–19 Aralık 2026)
+
+- **Araç ve amaç:** Claude (Opus 5.5). Hocanın rapor şablonunu doldurmak; iş akış, süreç akış, veri akış (bağlam, Seviye 0, Seviye 1) ve veri modeli diyagramlarını çizmek; şablonun 7. bölümündeki beş temel testi canlıda tamamlamak.
+- **Prompt (özet):** "Rapor şablonunu doldur; diyagramlar okunabilir olsun ve veritabanıyla birebir uyuşsun. Eksik canlı testleri tamamlayalım."
+- **AI çıktısı:** Altı diyagram (çizim kodu Python ile, SVG ve PNG), 16 ekran görüntüsü, raporun gövdesi ve yedi ek. Veri modeli şema dosyasıyla otomatik karşılaştırıldı: 11 tablonun alanları birebir aynı. Canlı test için telefonda yapılacak adımları yazdı; öğrencinin izniyle dizüstündeki Chrome'da sorumlu hesabıyla stok girişi yaptı, telefondan gönderilen transferi teslim aldı ve kritik seviyeyi düşüren çıkışı denedi.
+- **Ekibin kararı:** Öğrenci telefonda transferi gönderdi; yetkisiz erişim ve kalıcılık testlerini yaptı. İlk yetkisiz erişim denemesinde adres değişmemişti: site başka bir uygulamanın içindeki küçük tarayıcı penceresinde açıktı ve adres çubuğuna yazılamıyordu. Test Chrome'da tekrarlandı ve "Sayfa bulunamadı" görüldü. Öğrenci 44 sayfalık ilk raporu fazla uzun buldu: rapor, şablonun istediği sadelikte 15 sayfaya indirildi; ayrıntılar bu ek belgeye taşındı.
+- **Doğrulama:** Diyagram ile şema dosyasının otomatik karşılaştırması; rapor PDF'e çevrilip sayfa sayfa kontrol edildi; canlı testler telefon ve dizüstünde, ekran görüntüleriyle (Şekil 7.1).
