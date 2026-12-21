@@ -20,6 +20,7 @@ cross join lateral generate_series(1, r.adet) as n
 on conflict (depo_id, kod) do nothing;
 
 -- Ürün kartları (VS-08). BR-002 üretimden kalktığı için pasif (S-13 örneği).
+-- Son beş ürün 22.12.2026'da demo verisini zenginleştirmek için eklendi.
 insert into public.urun (kod, ad, temel_birim, paket_birimi, paket_carpani, aktif) values
   ('IP-001', 'Pamuk iplik Ne 20/1',                          'kg',   'çuval', 25, true),
   ('BY-001', 'Reaktif boya, lacivert',                       'kg',   'bidon', 20, true),
@@ -27,6 +28,11 @@ insert into public.urun (kod, ad, temel_birim, paket_birimi, paket_carpani, akti
   ('HV-001', 'Havlu 50×90, beyaz',                           'adet', 'koli',  24, true),
   ('HV-002', 'Havlu 70×140, lacivert',                       'adet', 'koli',  12, true),
   ('BR-001', 'Bornoz, L beden, beyaz',                       'adet', 'koli',  12, true),
-  ('BR-002', 'Bornoz, M beden, kırmızı (üretimden kalktı)',  'adet', 'koli',  12, false)
+  ('BR-002', 'Bornoz, M beden, kırmızı (üretimden kalktı)',  'adet', 'koli',  12, false),
+  ('IP-002', 'Polyester iplik 150 denye',                    'kg',   'çuval', 25, true),
+  ('ET-001', 'Dokuma etiket, logolu',                        'adet', 'paket', 500, true),
+  ('HM-001', 'Ham havlu kumaşı, boyasız',                    'kg',   'top',   30, true),
+  ('HV-003', 'Plaj havlusu 90×170, çizgili',                 'adet', 'koli',  8, true),
+  ('BR-003', 'Kapüşonlu bornoz, M beden, gri',               'adet', 'koli',  6, true)
 on conflict (kod) do update
   set ad = excluded.ad, paket_birimi = excluded.paket_birimi, paket_carpani = excluded.paket_carpani;

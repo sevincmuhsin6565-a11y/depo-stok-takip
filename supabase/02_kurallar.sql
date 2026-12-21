@@ -944,7 +944,9 @@ begin
   insert into public.kritik_seviye (urun_id, depo_id, esik)
   select u.id, d.id, x.esik
   from (values ('IP-001', 'MRK', 500), ('IP-001', 'URT', 100), ('BY-001', 'MRK', 100), ('BY-001', 'URT', 80),
-               ('AM-001', 'MRK', 200), ('HV-001', 'MAM', 300), ('HV-002', 'MAM', 200), ('BR-001', 'MAM', 60))
+               ('AM-001', 'MRK', 200), ('HV-001', 'MAM', 300), ('HV-002', 'MAM', 200), ('BR-001', 'MAM', 60),
+               ('IP-002', 'MRK', 200), ('ET-001', 'MRK', 2000), ('HM-001', 'URT', 150), ('HV-003', 'MAM', 80),
+               ('BR-003', 'MAM', 36))
        as x(urun_kod, depo_kod, esik)
   join public.urun u on u.kod = x.urun_kod
   join public.depo d on d.kod = x.depo_kod;
@@ -956,7 +958,9 @@ begin
                  ('AM-001', 'MRK', 'A-03', 40),   ('AM-001', 'MRK', 'B-02', 1000), ('AM-001', 'URT', 'H-03', 10),
                  ('HV-001', 'MAM', 'M-01', 480),  ('HV-001', 'MAM', 'M-02', 100),
                  ('HV-002', 'MAM', 'M-03', 230),
-                 ('BR-001', 'MAM', 'M-04', 144))
+                 ('BR-001', 'MAM', 'M-04', 144),
+                 ('IP-002', 'MRK', 'B-03', 600),  ('ET-001', 'MRK', 'B-04', 8000), ('HM-001', 'URT', 'H-04', 450),
+                 ('HV-003', 'MAM', 'M-06', 160),  ('BR-003', 'MAM', 'M-07', 90))
          as x(urun_kod, depo_kod, raf_kod, miktar)
     join public.urun u on u.kod = x.urun_kod
     join public.depo d on d.kod = x.depo_kod
