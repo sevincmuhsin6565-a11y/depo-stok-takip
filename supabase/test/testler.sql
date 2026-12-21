@@ -215,8 +215,8 @@ begin
   select count(*) into n_havlu from public.urun_ara('havlu');
   select exists (select 1 from public.urun_ara('IPLIK') where kod = 'IP-001') into v_iplik;
   select count(*) into n_yuzde from public.urun_ara('%');
-  perform test.kaydet('T25', 'Arama: "havlu" 2 ürün, "IPLIK" ipliği bulur (Türkçe harf ve büyük-küçük farkı yok), "%" hiçbir şey bulmaz (G-03)',
-    n_havlu = 2 and v_iplik and n_yuzde = 0, format('havlu=%s, IPLIK=%s, yuzde=%s', n_havlu, v_iplik, n_yuzde));
+  perform test.kaydet('T25', 'Arama: "havlu" 4 ürün, "IPLIK" ipliği bulur (Türkçe harf ve büyük-küçük farkı yok), "%" hiçbir şey bulmaz (G-03)',
+    n_havlu = 4 and v_iplik and n_yuzde = 0, format('havlu=%s, IPLIK=%s, yuzde=%s', n_havlu, v_iplik, n_yuzde));
 end $$;
 
 do $$
@@ -503,16 +503,16 @@ do $$
 declare r jsonb;
 begin
   r := public.demo_verisi_yukle();
-  perform test.kaydet('T26b', 'Sorumlu demo verisini sıfırlar: 12 açılış hareketi, açık transfer ve sayım yok, raflar ve BR-002 dışındaki ürünler etkin (G-18)',
-    (r ->> 'acilis_hareketi')::int = 12
-    and (select count(*) from public.v_hareket) = 12
+  perform test.kaydet('T26b', 'Sorumlu demo verisini sıfırlar: 17 açılış hareketi, açık transfer ve sayım yok, raflar ve BR-002 dışındaki ürünler etkin (G-18)',
+    (r ->> 'acilis_hareketi')::int = 17
+    and (select count(*) from public.v_hareket) = 17
     and (select count(*) from public.v_transfer) = 0
     and (select count(*) from public.v_sayim) = 0
     and test.stok('IP-001', 'MRK', 'A-01') = 1500
     and test.stok('AM-001', 'MRK', 'A-03') = 40
     and not exists (select 1 from public.raf where not aktif)
     and (select array_agg(kod order by kod) from public.urun where not aktif) = array['BR-002']
-    and (select count(*) from public.kritik_seviye) = 8,
+    and (select count(*) from public.kritik_seviye) = 13,
     r::text);
 end $$;
 reset role;
