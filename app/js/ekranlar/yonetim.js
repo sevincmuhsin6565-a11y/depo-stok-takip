@@ -407,7 +407,7 @@ function demoBolumu(govde) {
       baslik: 'Demo verisini sıfırla',
       ozet: [
         ['Silinecek', 'Tüm hareketler, transferler, sayımlar ve stok'],
-        ['Yüklenecek', '12 rafta açılış stoğu ve kritik seviyeler'],
+        ['Yüklenecek', '17 rafta açılış stoğu ve kritik seviyeler'],
         ['Değişmeyecek', 'Ürünler, raflar, kullanıcılar ve depo yetkileri'],
       ],
       uyarilar: [durumKutusu('uyari', 'Bu işlem geri alınamaz', 'Yalnız canlı demodan önce kullanın. Diğer cihazlarda sayfayı yenileyin.')],
@@ -428,7 +428,7 @@ function demoBolumu(govde) {
     h('p', null, 'Canlı demodan önce verileri başlangıç durumuna döndürür.'),
     h('ul', { class: 'madde-listesi kucuk' },
       h('li', null, 'Silinir: tüm hareketler, transferler, sayımlar ve stok.'),
-      h('li', null, 'Yüklenir: 12 rafta açılış stoğu ve kritik seviyeler.'),
+      h('li', null, 'Yüklenir: 17 rafta açılış stoğu ve kritik seviyeler.'),
       h('li', null, 'Değişmez: ürünler, raflar, kullanıcılar ve depo yetkileri. Raflar ve BR-002 dışındaki ürünler etkinleştirilir.')),
     h('button', { class: 'dugme tehlike tam', type: 'button', id: 'demo-sifirla', onclick: sifirla }, 'Demo verisini sıfırla'));
 }
